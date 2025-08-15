@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:responsive_online_shopping_uil/utils/app_theme.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class ThemeModeController extends AsyncNotifier<ThemeMode> {
