@@ -128,7 +128,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                     if (_formKey.currentState!.validate()) {
                       String email = emailController.text.trim();
                       String password = passwordController.text.trim();
-                      context.go('/home');
+                      context.go('/mainScreen');
                     }
                   },
                   child: Container(
