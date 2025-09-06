@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
-import 'package:responsive_online_shopping_uil/controller/auth_controller.dart';
+import 'package:responsive_online_shopping_uil/features/auth/controllers/authentication.dart';
 
 class SplashScreen extends ConsumerStatefulWidget {
   const SplashScreen({super.key});
@@ -132,15 +132,15 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
     }
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            colors: [
-              Theme.of(context).colorScheme.primary,
-              Theme.of(context).colorScheme.primary,
-              Theme.of(context).colorScheme.primary,
-            ],
-          ),
-        ),
+        // decoration: BoxDecoration(
+        //   gradient: LinearGradient(
+        //     colors: [
+        //       Theme.of(context).colorScheme.primary,
+        //       Theme.of(context).colorScheme.primary,
+        //       Theme.of(context).colorScheme.primary,
+        //     ],
+        //   ),
+        // ),
         child: Center(
           child: TweenAnimationBuilder<double>(
             tween: Tween(begin: 0.0, end: 1.0),
@@ -174,21 +174,22 @@ class _SplashScreenState extends ConsumerState<SplashScreen> {
                   padding: EdgeInsets.all(20),
 
                   child: Icon(
-                    Icons.shopping_basket_outlined,
+                    Icons.movie_outlined,
                     color: Theme.of(context).colorScheme.primary,
                     size: MediaQuery.sizeOf(context).height * 0.08,
                   ),
                 ),
-                SizedBox(height: MediaQuery.sizeOf(context).height * 0.008),
+                SizedBox(height: MediaQuery.sizeOf(context).height * 0.009),
                 Text(
-                  'FASHON',
+                  'MOVIES',
                   textAlign: TextAlign.center,
-                  style: GoogleFonts.bungee(
+                  style: GoogleFonts.poppins(
                     textStyle: TextStyle(
                       fontSize: MediaQuery.sizeOf(context).width * 0.09,
                       height: 1.3,
                       letterSpacing: 15.0,
                       color: Colors.white,
+                      fontWeight: FontWeight.w600,
                     ),
                   ),
                 ),
