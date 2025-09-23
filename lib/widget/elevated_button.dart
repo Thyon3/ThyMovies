@@ -3,11 +3,13 @@ import 'package:responsive_online_shopping_uil/resources/constants/text_style.da
 
 class CustomElevatedButton extends StatelessWidget {
   CustomElevatedButton({
+    this.isloading = false,
     super.key,
     required this.label,
     required this.onpressed,
   });
   final String label;
+  final bool isloading;
   VoidCallback onpressed;
 
   @override
@@ -18,7 +20,7 @@ class CustomElevatedButton extends StatelessWidget {
         backgroundColor: Theme.of(context).colorScheme.primary,
 
         padding: EdgeInsets.symmetric(
-          horizontal: MediaQuery.sizeOf(context).width * 0.344,
+          horizontal: MediaQuery.sizeOf(context).width * 0.32,
           vertical: MediaQuery.sizeOf(context).height * 0.007,
         ),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
@@ -26,13 +28,16 @@ class CustomElevatedButton extends StatelessWidget {
         elevation: 5,
       ),
 
-      child: Text(
-        label,
-        style: appTextStyle.copyWith(
-          color: Colors.white,
-          fontSize: MediaQuery.sizeOf(context).width * 0.06,
-        ),
-      ),
+      child:
+          isloading
+              ? CircularProgressIndicator()
+              : Text(
+                label,
+                style: appTextStyle.copyWith(
+                  color: Colors.white,
+                  fontSize: MediaQuery.sizeOf(context).width * 0.06,
+                ),
+              ),
     );
   }
 }

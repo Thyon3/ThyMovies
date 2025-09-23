@@ -45,10 +45,19 @@ dependencies:
   equatable: ^2.0.7
   staggered_grid_view: ^0.0.1
   readmore: ^3.0.0
+  flutter_rating_bar: ^4.0.1
+  image_picker: ^1.0.7
+  permission_handler: ^12.0.1
+  get_it: ^8.2.0
+  riverpod_annotation: ^2.3.5
+  http: ^1.5.0
+  flutter_secure_storage: ^9.2.4
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
+  riverpod_generator: ^2.3.5
+  build_runner: ^2.4.8
 
   # The "flutter_lints" package below contains a set of recommended lints to
   # encourage good coding practices. The lint set provided by the package is

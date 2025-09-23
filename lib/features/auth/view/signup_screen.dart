@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:responsive_online_shopping_uil/features/auth/controllers/auth_provider.dart';
+import 'package:responsive_online_shopping_uil/model/user.dart';
 import 'package:responsive_online_shopping_uil/resources/constants/text_style.dart';
 import 'package:responsive_online_shopping_uil/theme/controller/theme_controller.dart';
 import 'package:responsive_online_shopping_uil/widget/custom_textfield.dart';
@@ -33,6 +35,16 @@ class _SignUpScreenState extends ConsumerState<SignupScreen> {
     final isDark = Theme.of(context).colorScheme.brightness == Brightness.dark;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final authState = ref.watch(authNotifierProvider);
+    // ref.listen<AsyncValue<User?>>(authNotifierProvider, (previous, next) {
+    //   next.whenOrNull(
+    //     error: (err, _) {
+    //       ScaffoldMessenger.of(
+    //         context,
+    //       ).showSnackBar(SnackBar(content: Text(err.toString())));
+    //     },
+    //   );
+    // });
     return Scaffold(
       backgroundColor: isDark ? Colors.grey[800]! : Colors.grey[300]!,
       body: SafeArea(
@@ -161,29 +173,42 @@ class _SignUpScreenState extends ConsumerState<SignupScreen> {
 
                       SizedBox(height: screenHeight * 0.04),
                       ElevatedButton(
-                        onPressed: () {},
+                        onPressed:
+                            authState.isLoading
+                                ? null // disable button when loading
+                                : () {
+                                  ref
+                                      .read(authNotifierProvider.notifier)
+                                      .signUp(
+                                        _userNameController.text,
+                                        _emailController.text,
+                                        _passwordController.text,
+                                        context,
+                                      );
+                                },
                         style: ElevatedButton.styleFrom(
                           backgroundColor:
                               Theme.of(context).colorScheme.primary,
-
                           padding: EdgeInsets.symmetric(
-                            horizontal: MediaQuery.sizeOf(context).width * 0.27,
+                            horizontal: MediaQuery.sizeOf(context).width * 0.26,
                             vertical: MediaQuery.sizeOf(context).height * 0.009,
                           ),
                           shape: RoundedRectangleBorder(
                             borderRadius: BorderRadius.circular(8),
                           ),
-
                           elevation: 5,
                         ),
-
-                        child: Text(
-                          'Sign Up',
-                          style: appTextStyle.copyWith(
-                            color: Colors.white,
-                            fontSize: MediaQuery.sizeOf(context).width * 0.06,
-                          ),
-                        ),
+                        child:
+                            authState.isLoading
+                                ? CircularProgressIndicator()
+                                : Text(
+                                  'Sign Up',
+                                  style: appTextStyle.copyWith(
+                                    color: Colors.white,
+                                    fontSize:
+                                        MediaQuery.sizeOf(context).width * 0.06,
+                                  ),
+                                ),
                       ),
                       SizedBox(height: screenHeight * 0.002),
                       Row(
@@ -192,7 +217,7 @@ class _SignUpScreenState extends ConsumerState<SignupScreen> {
                           Text(
                             "Already have an Account?",
                             style: appTextStyle.copyWith(
-                              fontSize: 18,
+                              fontSize: screenWidth * 0.037,
                               fontWeight: FontWeight.w400,
                             ),
                           ),

@@ -1,0 +1,30 @@
+import 'dart:convert';
+
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:http/http.dart' as http;
+
+class Utils {
+  void showSanckBar(BuildContext context, String content) {
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(content)));
+  }
+
+  void httpErorHandler({
+    required BuildContext context,
+    required http.Response httpResponse,
+    required VoidCallback onSuccess,
+  }) {
+    switch (httpResponse.statusCode) {
+      case 200:
+        onSuccess();
+        break;
+      case 201:
+        onSuccess();
+        break;
+      default:
+        showSanckBar(context, jsonDecode(httpResponse.body)['message']);
+    }
+  }
+}

@@ -1,59 +1,38 @@
-import "package:shared_preferences/shared_preferences.dart";
-import 'package:flutter/material.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 class CacheHelper {
-  const CacheHelper(this._prefs);
+  final FlutterSecureStorage _storage;
 
-  final SharedPreferences _prefs;
+  CacheHelper(this._storage);
 
-  //
-  static const _sessionTokenKey = 'userToken';
-  static const _userIdkey = 'userId';
-  static const _firstTimeKey = 'isItYourFirstTime';
+  // Keys
+  static const String _isFirstTimeKey = 'isFirstTime';
+  static const String _authTokenKey = 'auth_token';
 
-  // now we will have the function
-
-  Future<bool> cacheUserToken(String token) async {
-    try {
-      await _prefs.setString(_sessionTokenKey, token);
-      return true;
-    } catch (_) {
-      return false;
-    }
+  /// Returns true if app is opened for the first time
+  Future<bool> isFirstTime() async {
+    final value = await _storage.read(key: _isFirstTimeKey);
+    return value == null;
   }
 
-  Future<bool> cacheUserId(String userId) async {
-    try {
-      await _prefs.setString(_userIdkey, userId);
-      return true;
-    } catch (_) {
-      return false;
-    }
+  /// Mark onboarding as completed
+  Future<void> setFirstTimeFalse() async {
+    await _storage.write(key: _isFirstTimeKey, value: 'false');
   }
 
-  Future<void> cacheFirstTime() async {
-    await _prefs.setBool(_firstTimeKey, false);
+  /// Get saved session token
+  Future<String?> getSessionToken() async {
+    return await _storage.read(key: _authTokenKey);
   }
 
-  String? getSessionToken() {
-    final _token = _prefs.getString(_sessionTokenKey);
-    return _token;
+  /// Save session token
+  Future<void> cacheUserToken(String token) async {
+    await _storage.write(key: _authTokenKey, value: token);
   }
 
-  String? getUserId() {
-    final _userId = _prefs.getString(_userIdkey);
-    return _userId;
-  }
-
+  /// Clear everything (logout + mark first time as false)
   Future<void> resetSession() async {
-    // reset the session or just remove the sharedpreference variables
-
-    await _prefs.remove(_sessionTokenKey);
-    await _prefs.remove(_userIdkey);
-  }
-
-  bool knowWhetherIsItYourFirstTimeOrNot() {
-    final value = _prefs.getBool(_firstTimeKey);
-    return value ?? true;
+    await _storage.delete(key: _authTokenKey);
+    await _storage.write(key: _isFirstTimeKey, value: 'false');
   }
 }

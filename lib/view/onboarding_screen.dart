@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_online_shopping_uil/common/application/cache_helper.dart';
-import 'package:responsive_online_shopping_uil/features/auth/controllers/authentication.dart';
+import 'package:responsive_online_shopping_uil/features/auth/controllers/auth_state.dart';
 
 class OnboardingScreen extends ConsumerWidget {
   const OnboardingScreen({super.key});
@@ -11,11 +11,16 @@ class OnboardingScreen extends ConsumerWidget {
     final authcontroller = ref.watch(authControllerProvider.notifier);
     return Scaffold(
       appBar: AppBar(title: Text('onboarding screen')),
-      body: IconButton(
-        onPressed: () {
-          authcontroller.setIsFirstTime();
-        },
-        icon: Icon(Icons.sign_language_sharp),
+      body: Column(
+        children: [
+          Text("go to the sign up page"),
+          IconButton(
+            onPressed: () {
+              authcontroller.setIsFirstTime();
+            },
+            icon: Icon(Icons.sign_language_sharp),
+          ),
+        ],
       ),
     );
   }

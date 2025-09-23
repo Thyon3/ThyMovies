@@ -39,8 +39,8 @@ class CustomTextfield extends ConsumerWidget {
         contentPadding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
         hintText: label,
         hintStyle: appTextStyle.copyWith(
-          fontSize: 17,
-          fontWeight: FontWeight.w400,
+          fontSize: MediaQuery.sizeOf(context).width * 0.034,
+          // fontWeight: FontWeight.w400,
         ),
         border: OutlineInputBorder(
           gapPadding: 4,

@@ -2,7 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:responsive_online_shopping_uil/features/auth/controllers/authentication.dart';
+import 'package:responsive_online_shopping_uil/features/auth/controllers/auth_provider.dart';
+import 'package:responsive_online_shopping_uil/features/auth/controllers/auth_state.dart';
 import 'package:responsive_online_shopping_uil/resources/constants/text_style.dart';
 import 'package:responsive_online_shopping_uil/theme/controller/theme_controller.dart';
 import 'package:responsive_online_shopping_uil/widget/custom_textfield.dart';
@@ -35,6 +36,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final isDark = Theme.of(context).colorScheme.brightness == Brightness.dark;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final authState = ref.watch(authNotifierProvider);
     return Scaffold(
       body: SafeArea(
         child: Padding(
@@ -106,7 +108,22 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
 
               SizedBox(height: screenHeight * 0.04),
-              CustomElevatedButton(label: 'Login', onpressed: () {}),
+              CustomElevatedButton(
+                label: 'Login',
+                isloading: authState.isLoading,
+                onpressed:
+                    authState.isLoading
+                        ? () {}
+                        : () {
+                          ref
+                              .read(authNotifierProvider.notifier)
+                              .login(
+                                _emailController.text,
+                                _passwordController.text,
+                                context,
+                              );
+                        },
+              ),
               SizedBox(height: screenHeight * 0.002),
               Row(
                 mainAxisAlignment: MainAxisAlignment.center,
