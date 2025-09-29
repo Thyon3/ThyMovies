@@ -1,3 +1,4 @@
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -10,6 +11,7 @@ import 'package:responsive_online_shopping_uil/model/comments.dart';
 import 'package:responsive_online_shopping_uil/resources/constants/text_style.dart';
 import 'package:responsive_online_shopping_uil/utils/number_string.dart';
 import 'package:responsive_online_shopping_uil/view/comments.dart';
+import 'package:shimmer/shimmer.dart';
 
 class BookCard extends ConsumerWidget {
   const BookCard({super.key, required this.book});
@@ -56,12 +58,43 @@ class BookCard extends ConsumerWidget {
           ),
           SizedBox(height: screeenHeight * 0.02),
           ClipRRect(
-            borderRadius: BorderRadius.circular(12),
-            child: Image.asset(
-              book.image,
-              fit: BoxFit.cover,
-              // width: double.infinity,
-              height: screeenHeight * 0.3,
+            borderRadius: BorderRadius.circular(3),
+            child: CachedNetworkImage(
+              imageUrl: book.image,
+              placeholder:
+                  (context, url) => Shimmer.fromColors(
+                    baseColor: Colors.grey.shade300,
+                    highlightColor: Colors.grey.shade100,
+                    child: Container(
+                      height: screeenHeight * 0.4,
+
+                      decoration: BoxDecoration(
+                        color: Colors.grey,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                    ),
+                  ),
+              errorWidget:
+                  (context, url, error) => Container(
+                    height: screeenHeight * 0.4,
+                    width: double.infinity,
+
+                    decoration: BoxDecoration(
+                      color: Colors.grey,
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: Icon(
+                      Icons.error,
+                      size: MediaQuery.sizeOf(context).width * 0.3,
+                    ),
+                  ),
+              imageBuilder:
+                  (context, imageProvider) => Image(
+                    image: imageProvider,
+                    fit:
+                        BoxFit
+                            .contain, // keeps original size like Image.network
+                  ),
             ),
           ),
           SizedBox(height: screeenHeight * 0.01),

@@ -44,10 +44,10 @@ class User extends Equatable {
   factory User.fromMap(Map<String, dynamic> map) {
     return User(
       token: map['token'] != null ? map['token'] as String : null,
-      name: map['name'] as String,
-      email: map['email'] as String,
-      profileImage:
-          map['profileImage'] != null ? map['profileImage'] as String : null,
+
+      name: map['name']?.toString() ?? '',
+      email: map['email']?.toString() ?? '',
+      profileImage: map['image']?.toString() ?? '',
     );
   }
 
