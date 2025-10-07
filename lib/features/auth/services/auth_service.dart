@@ -9,11 +9,12 @@ import 'package:responsive_online_shopping_uil/model/user.dart';
 
 class AuthService {
   final baseUri = ApiConstants.baseUrl;
+  
   final headers = ApiConstants.headers;
   final errorHandler = locator<Utils>();
 
   Future<User> signUp(
-    String name,
+    String name, 
     String email,
     String password,
     BuildContext context,

@@ -17,7 +17,7 @@ class AppTheme {
       surface: Colors.white,
     ),
 
-    cardTheme: CardTheme(color: Colors.white),
+    // cardTheme: CardTheme(color: Colors.white),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: Colors.white,
       selectedItemColor: Color(0xFFff5572),
@@ -40,7 +40,7 @@ class AppTheme {
       surface: Color(0xFf121212),
     ),
 
-    cardTheme: CardTheme(color: Color(0xFF121212)),
+    // cardTheme: CardThemeData(color: Color(0xFF121212)),
     bottomNavigationBarTheme: BottomNavigationBarThemeData(
       backgroundColor: Color(0xFF121212),
       selectedItemColor: Color(0xFFff5572),

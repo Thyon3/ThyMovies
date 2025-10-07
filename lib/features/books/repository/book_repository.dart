@@ -1,4 +1,8 @@
 // lib/features/books/repository/book_repository.dart
+
+import 'dart:io';
+
+import 'package:flutter/cupertino.dart';
 import 'package:http/http.dart';
 import 'package:responsive_online_shopping_uil/features/books/services/book_services.dart';
 import 'package:responsive_online_shopping_uil/model/book.dart';
@@ -7,6 +11,41 @@ class BookRepository {
   final BookServices _bookServices;
 
   BookRepository(this._bookServices);
+
+  // post a book
+
+  Future<Book> postBook({
+    required BuildContext context,
+    required String storyLine,
+    required String category,
+    required double rating,
+    required String title,
+    required File image,
+  }) async {
+    try {
+      final response = await _bookServices.postBook(
+        context: context,
+        storyLine: storyLine,
+        category: category,
+        rating: rating,
+        title: title,
+        image: image,
+      );
+      final Book book = Book.fromMap(response as Map<String, String>);
+      return book;
+    } catch (error) {
+      throw Exception('failed to post book$error');
+    }
+  }
+
+  Future<Map<String, dynamic>> toggleLike(String bookId) async {
+    try {
+      final response = await _bookServices.toggleLikes(bookId);
+      return response;
+    } catch (error) {
+      throw Exception('could not like post $error');
+    }
+  }
 
   Future<Map<String, dynamic>> getAllBooks({
     int page = 1,

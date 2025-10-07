@@ -6,7 +6,7 @@ part of 'user_book.dart';
 // RiverpodGenerator
 // **************************************************************************
 
-String _$userBookHash() => r'd885f635dc8d9f6d52ad38a692abaa41b935b77e';
+String _$userBookHash() => r'7c8f4bc310df3f90abbd5c25b0c66cecb8ff5892';
 
 /// See also [UserBook].
 @ProviderFor(UserBook)

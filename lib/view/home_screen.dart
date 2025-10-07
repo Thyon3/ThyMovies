@@ -30,24 +30,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     // Fetch the first 10 books when the screen loads
     WidgetsBinding.instance.addPostFrameCallback((_) {
       ref
-          .read(userBookProvider.notifier)
-          .getUserBookRecomedations(
-            page: _page,
-            limit: _limit,
-            isRefresh: true,
-          );
+          .read(bookProviderProvider.notifier)
+          .getAllBooks(page: _page, limit: _limit, isRefresh: true);
     });
 
     // Add scroll listener for pagination
     _scrollController.addListener(() {
       if (_scrollController.position.pixels >=
               _scrollController.position.maxScrollExtent - 200 &&
-          !ref.read(userBookProvider).isLoading &&
-          _page <= ref.read(userBookProvider.notifier).totalPages) {
+          !ref.read(bookProviderProvider).isLoading &&
+          _page <= ref.read(bookProviderProvider.notifier).totalPages) {
         _page++;
         ref
-            .read(userBookProvider.notifier)
-            .getUserBookRecomedations(page: _page, limit: _limit);
+            .read(bookProviderProvider.notifier)
+            .getAllBooks(page: _page, limit: _limit);
       }
     });
   }
@@ -67,19 +63,15 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     Color primaryColor = Theme.of(context).colorScheme.primary;
 
     // Watch the book list state
-    final booksState = ref.watch(userBookProvider);
+    final booksState = ref.watch(bookProviderProvider);
 
     return Scaffold(
       body: RefreshIndicator(
         onRefresh: () async {
           _page = 1;
           await ref
-              .read(userBookProvider.notifier)
-              .getUserBookRecomedations(
-                page: _page,
-                limit: _limit,
-                isRefresh: true,
-              );
+              .read(bookProviderProvider.notifier)
+              .getAllBooks(page: _page, limit: _limit, isRefresh: true);
         },
         child: SingleChildScrollView(
           controller: _scrollController,
@@ -226,7 +218,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               books.length +
                               (_page <=
                                       ref
-                                          .read(userBookProvider.notifier)
+                                          .read(bookProviderProvider.notifier)
                                           .totalPages
                                   ? 1
                                   : 0),
@@ -262,8 +254,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               onPressed: () {
                                 _page = 1;
                                 ref
-                                    .read(userBookProvider.notifier)
-                                    .getUserBookRecomedations(
+                                    .read(bookProviderProvider.notifier)
+                                    .getAllBooks(
                                       page: _page,
                                       limit: _limit,
                                       isRefresh: true,

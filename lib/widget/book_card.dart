@@ -6,6 +6,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:readmore/readmore.dart';
+import 'package:responsive_online_shopping_uil/features/books/controllers/likes_controller.dart';
+import 'package:responsive_online_shopping_uil/features/books/controllers/toggle_book_like.dart';
 import 'package:responsive_online_shopping_uil/model/book.dart';
 import 'package:responsive_online_shopping_uil/model/comments.dart';
 import 'package:responsive_online_shopping_uil/resources/constants/text_style.dart';
@@ -16,9 +18,18 @@ import 'package:shimmer/shimmer.dart';
 class BookCard extends ConsumerWidget {
   const BookCard({super.key, required this.book});
   final Book book;
+
   Widget build(BuildContext context, WidgetRef ref) {
+    final isDark = Theme.of(context).colorScheme.brightness == Brightness.dark;
     final screeenHeight = MediaQuery.sizeOf(context).height;
     final screenWidth = MediaQuery.sizeOf(context).width;
+
+    final bookData =
+        ref.watch(likesControllerProvider).containsKey(book.id)
+            ? ref.watch(likesControllerProvider)[book.id]!
+            : {'likesCount': book.likes ?? 0, 'isLiked': false};
+    final toggleLike = ref.read(likesControllerProvider.notifier);
+
     return Container(
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
       child: Column(
@@ -101,8 +112,17 @@ class BookCard extends ConsumerWidget {
           Row(
             children: [
               IconButton(
-                onPressed: () {},
-                icon: Icon(Iconsax.heart, size: screenWidth * 0.08),
+                onPressed: () {
+                  toggleLike.toggleLike(book.id);
+                },
+                icon:
+                    bookData['isLiked']
+                        ? Icon(
+                          Iconsax.heart5,
+                          color: Colors.red,
+                          size: screenWidth * 0.08,
+                        )
+                        : Icon(Iconsax.heart, size: screenWidth * 0.08),
               ),
               SizedBox(width: screenWidth * 0.04),
               IconButton(
@@ -115,21 +135,23 @@ class BookCard extends ConsumerWidget {
                 },
                 icon: Icon(Icons.comment_outlined, size: screenWidth * 0.08),
               ),
-              books.isNotEmpty
-                  ? Text(
-                    NumberString.formatNumber(14990),
-                    style: appTextStyle.copyWith(
-                      fontSize: screenWidth * 0.05,
-                      fontWeight: FontWeight.w500,
-                    ),
-                  )
-                  : SizedBox(width: 0),
+
               SizedBox(width: screenWidth * 0.04),
               IconButton(
                 onPressed: () {},
                 icon: Icon(Icons.share, size: screenWidth * 0.08),
               ),
             ],
+          ),
+          Padding(
+            padding: EdgeInsets.only(left: 15),
+            child: Text(
+              '${NumberString.formatNumber(bookData['likesCount'])} likes',
+              style: appTextStyle.copyWith(
+                fontSize: 18,
+                fontWeight: FontWeight.w300,
+              ),
+            ),
           ),
           SizedBox(height: screeenHeight * 0.02),
           Text(
@@ -189,7 +211,7 @@ class BookCard extends ConsumerWidget {
                     ? Text(
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      '${books.length.toString()} comments...',
+                      '${book.likes.toString()} comments...',
                       style: GoogleFonts.lato(
                         textStyle: TextStyle(
                           fontSize: screenWidth * 0.036,

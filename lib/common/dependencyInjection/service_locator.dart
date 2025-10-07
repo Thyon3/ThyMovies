@@ -4,6 +4,7 @@ import 'package:responsive_online_shopping_uil/features/auth/repositories/auth_r
 import 'package:responsive_online_shopping_uil/features/auth/services/auth_service.dart';
 import 'package:responsive_online_shopping_uil/features/books/repository/book_repository.dart';
 import 'package:responsive_online_shopping_uil/features/books/services/book_services.dart';
+import 'package:responsive_online_shopping_uil/services/socket_services.dart';
 
 final locator = GetIt.instance;
 
@@ -15,4 +16,5 @@ void setUp() {
   );
   locator.registerLazySingleton<BookServices>(() => BookServices());
   locator.registerLazySingleton(() => BookRepository(BookServices()));
+  locator.registerLazySingleton(() => SocketService());
 }

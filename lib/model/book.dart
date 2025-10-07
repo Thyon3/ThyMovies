@@ -13,6 +13,9 @@ class Book extends Equatable {
     required this.user,
     required this.title,
     required this.createdAt,
+    this.likes = 0,
+    this.isLikedByCurrentUser = false,
+
     // this.comments = const [],
   });
 
@@ -25,6 +28,8 @@ class Book extends Equatable {
   final String title;
   final DateTime createdAt;
   // final List<Comments> comments;
+  final int likes;
+  final bool isLikedByCurrentUser;
 
   @override
   List<Object?> get props => [

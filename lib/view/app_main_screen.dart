@@ -1,11 +1,17 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_online_shopping_uil/view/add_book_screen.dart';
+import 'package:responsive_online_shopping_uil/view/chat_screen.dart';
 import 'package:responsive_online_shopping_uil/view/home_screen.dart';
 import 'package:responsive_online_shopping_uil/view/profile_screen.dart';
 
 class AppMainScreen extends ConsumerWidget {
-  final List<Widget> screens = [HomeScreen(), AddBookScreen(), ProfileScreen()];
+  final List<Widget> screens = [
+    HomeScreen(),
+    AddBookScreen(),
+    ChatScreen(),
+    ProfileScreen(),
+  ];
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
@@ -36,6 +42,7 @@ class AppMainScreen extends ConsumerWidget {
                 icon: Icon(Icons.add_circle_outline_sharp),
                 label: 'Create',
               ),
+              BottomNavigationBarItem(icon: Icon(Icons.people), label: 'Chats'),
               BottomNavigationBarItem(
                 icon: Icon(Icons.person_2_outlined),
                 label: 'profile',
