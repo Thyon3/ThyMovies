@@ -6,10 +6,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:iconsax/iconsax.dart';
 import 'package:readmore/readmore.dart';
-import 'package:responsive_online_shopping_uil/features/books/controllers/likes_controller.dart';
-import 'package:responsive_online_shopping_uil/features/books/controllers/toggle_book_like.dart';
+
+import 'package:responsive_online_shopping_uil/features/books/controllers/local_book_like_controller.dart';
+
 import 'package:responsive_online_shopping_uil/model/book.dart';
-import 'package:responsive_online_shopping_uil/model/comments.dart';
+
 import 'package:responsive_online_shopping_uil/resources/constants/text_style.dart';
 import 'package:responsive_online_shopping_uil/utils/number_string.dart';
 import 'package:responsive_online_shopping_uil/view/comments.dart';
@@ -24,11 +25,18 @@ class BookCard extends ConsumerWidget {
     final screeenHeight = MediaQuery.sizeOf(context).height;
     final screenWidth = MediaQuery.sizeOf(context).width;
 
-    final bookData =
-        ref.watch(likesControllerProvider).containsKey(book.id)
-            ? ref.watch(likesControllerProvider)[book.id]!
-            : {'likesCount': book.likes ?? 0, 'isLiked': false};
-    final toggleLike = ref.read(likesControllerProvider.notifier);
+    // local like controller with server update
+
+    final localLikeState = ref.watch(localBookLikeControllerProvider(book));
+    final localLikeStateToggler = ref.read(
+      localBookLikeControllerProvider(book).notifier,
+    );
+
+    // final bookData =
+    //     ref.watch(likesControllerProvider).containsKey(book.id)
+    //         ? ref.watch(likesControllerProvider)[book.id]!
+    //         : {'likesCount': book.likes ?? 0, 'isLiked': false};
+    // final toggleLike = ref.read(likesControllerProvider.notifier);
 
     return Container(
       decoration: BoxDecoration(borderRadius: BorderRadius.circular(12)),
@@ -113,10 +121,10 @@ class BookCard extends ConsumerWidget {
             children: [
               IconButton(
                 onPressed: () {
-                  toggleLike.toggleLike(book.id);
+                  localLikeStateToggler.toggleLike();
                 },
                 icon:
-                    bookData['isLiked']
+                    localLikeState.isLikedByCurrentUser
                         ? Icon(
                           Iconsax.heart5,
                           color: Colors.red,
@@ -130,7 +138,7 @@ class BookCard extends ConsumerWidget {
                   showModalBottomSheet(
                     context: context,
                     isScrollControlled: true,
-                    builder: (_) => CommentsBottomSheet(comments: comments),
+                    builder: (_) => CommentsBottomSheet(bookId: book.id),
                   );
                 },
                 icon: Icon(Icons.comment_outlined, size: screenWidth * 0.08),
@@ -146,7 +154,7 @@ class BookCard extends ConsumerWidget {
           Padding(
             padding: EdgeInsets.only(left: 15),
             child: Text(
-              '${NumberString.formatNumber(bookData['likesCount'])} likes',
+              '${NumberString.formatNumber(localLikeState.likes.length)} likes',
               style: appTextStyle.copyWith(
                 fontSize: 18,
                 fontWeight: FontWeight.w300,
@@ -157,7 +165,7 @@ class BookCard extends ConsumerWidget {
           Text(
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            book.title,
+            book.id,
             style: GoogleFonts.lato(
               textStyle: TextStyle(
                 fontSize: screenWidth * 0.06,
@@ -207,7 +215,7 @@ class BookCard extends ConsumerWidget {
               );
             },
             child:
-                books.isNotEmpty
+                false
                     ? Text(
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,

@@ -6,9 +6,19 @@ import 'package:http/http.dart' as http;
 
 class Utils {
   void showSanckBar(BuildContext context, String content) {
-    ScaffoldMessenger.of(
-      context,
-    ).showSnackBar(SnackBar(content: Text(content)));
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(content),
+        behavior:
+            SnackBarBehavior
+                .floating, // makes it float instead of sticking to bottom
+        margin: EdgeInsets.only(
+          top: 20.0, // distance from top of screen
+          left: 20.0,
+          right: 20.0,
+        ),
+      ),
+    );
   }
 
   void httpErorHandler({

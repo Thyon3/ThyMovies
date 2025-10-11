@@ -24,7 +24,7 @@ class CommentView extends StatelessWidget {
           Column(
             children: [
               Text(
-                comment.user.name,
+                comment.user!.name,
                 style: appTextStyle.copyWith(
                   color:
                       isDark
@@ -34,7 +34,7 @@ class CommentView extends StatelessWidget {
               ),
               SizedBox(height: screenHeight * 0.01),
               ReadMoreText(
-                comment.comment,
+                comment.content,
                 trimLines: 2, // Show 3 lines before truncating
                 colorClickableText: Theme.of(context).primaryColor,
                 trimMode: TrimMode.Line,

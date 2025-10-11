@@ -67,7 +67,7 @@ class ProfileSection extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      userPosts.length.toString(),
+                      ' userPosts.length.toString()',
                       style: appTextStyle.copyWith(
                         fontSize: screenWidth * 0.04,
                         fontWeight: FontWeight.w600,
@@ -87,7 +87,7 @@ class ProfileSection extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      userPosts.length.toString(),
+                      'erPosts.length.toString()',
                       style: appTextStyle.copyWith(
                         fontSize: screenWidth * 0.04,
                         fontWeight: FontWeight.w600,

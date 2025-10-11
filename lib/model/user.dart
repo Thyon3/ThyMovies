@@ -50,14 +50,20 @@ class User extends Equatable {
       profileImage: map['image']?.toString() ?? '',
     );
   }
+  factory User.empty() => const User(
+    token: '',
+    name: 'Guest User',
+    email: '',
+    profileImage: 'assets/images/default_profile.png',
+  );
+
+  @override
+  bool get stringify => true;
 
   String toJson() => json.encode(toMap());
 
   factory User.fromJson(String source) =>
       User.fromMap(json.decode(source) as Map<String, dynamic>);
-
-  @override
-  bool get stringify => true;
 }
 
 final User user = User(
