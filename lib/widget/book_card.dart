@@ -206,38 +206,18 @@ class BookCard extends ConsumerWidget {
             ),
           ),
           InkWell(
-            onTap: () {
-              showDialog(
-                context: context,
-                builder: (context) {
-                  return AlertDialog();
-                },
-              );
-            },
-            child:
-                false
-                    ? Text(
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      '${book.likes.toString()} comments...',
-                      style: GoogleFonts.lato(
-                        textStyle: TextStyle(
-                          fontSize: screenWidth * 0.036,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    )
-                    : Text(
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      'no comments yet',
-                      style: GoogleFonts.lato(
-                        textStyle: TextStyle(
-                          fontSize: screenWidth * 0.036,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
+            onTap: () {},
+            child: Text(
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              'no comments yet',
+              style: GoogleFonts.lato(
+                textStyle: TextStyle(
+                  fontSize: screenWidth * 0.036,
+                  fontWeight: FontWeight.w500,
+                ),
+              ),
+            ),
           ),
         ],
       ),
