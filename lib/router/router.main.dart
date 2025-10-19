@@ -25,8 +25,13 @@ final GoRouter router = GoRouter(
       path: '/resetPassword',
       builder: (context, state) => ResetPassword(),
     ),
-    GoRoute(path:'/appMainScreen', builder: (context, state)=>AppMainScreen()
-
-    )
+    GoRoute(
+      path: '/appMainScreen',
+      builder: (context, state) => AppMainScreen(),
+    ),
+    GoRoute(
+      path: '/editProrileScreen',
+      builder: (context, value) => EditProfile(),
+    ),
   ],
 );

@@ -155,7 +155,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                 ),
               ),
               onTap: () {
-                // context.go('/homeScreen');
+                context.go('/editProfile');
               },
             ),
             Spacer(),
@@ -258,8 +258,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                               label: 'Edit Profile',
                               onTap: () {
                                 if (mounted) {
-                                  // Add your logic here, e.g., async operations
-                                  // Example: perform some action only if mounted
+                                  context.go('/editProrileScreen');
                                 }
                               },
                             ),

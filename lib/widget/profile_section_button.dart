@@ -21,7 +21,7 @@ class ProfileSectionButton extends StatelessWidget {
             isDark ? Colors.grey[900]! : Colors.white.withAlpha(10),
         padding: EdgeInsets.symmetric(horizontal: screenWidth * 0.043),
       ),
-      onPressed: () {},
+      onPressed: onTap,
       child: Text(
         label,
         style: appTextStyle.copyWith(
