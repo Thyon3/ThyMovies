@@ -11,6 +11,8 @@ class ApiConstants {
   static final commentReplisBaseUrl =
       'http://10.0.2.2:3000/api/comments/comment';
   static final profileBaseUrl = 'http://10.0.2.2:3000/api/user';
+
+  static final followsBaseUrl = 'http://10.0.2.2:3000/api/';
   static final Map<String, String> headers = {
     'Content-Type': 'application/json',
   };
