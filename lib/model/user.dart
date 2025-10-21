@@ -8,7 +8,8 @@ class User extends Equatable {
     this.token,
     required this.name,
     required this.email,
-    this.profileImage,
+    this.profileImage =
+        'https://static.icons8.com/make/static/images/profile-picture-maker/profile-picture-maker-8c1a77.webp',
   });
   final String? token;
   final String name;

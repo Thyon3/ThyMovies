@@ -15,7 +15,7 @@ class ApiConstants {
     'Content-Type': 'application/json',
   };
   static final token =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGQ0MzcxNDk2ODQ3NTE1Njk3MTY5N2UiLCJpYXQiOjE3NjA4NzU2MDQsImV4cCI6MTc2MTczOTYwNH0.2cWH_jOX_ss5v82DPr0wW3VwJZD18fmqSQ4fGkeGfDM';
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGY3NTRjYzg0N2RiYzMyZDExMmJlZDkiLCJpYXQiOjE3NjEwMzk1OTgsImV4cCI6MTc2MTkwMzU5OH0.tes1_vti0sUPn7zYlCGbfAgQJrjkDBH7MexDH7sWvG8';
 }
 
 final apiConstantsProvider = Provider<ApiConstants>((ref) {

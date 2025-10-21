@@ -47,7 +47,12 @@ class BookCard extends ConsumerWidget {
             children: [
               CircleAvatar(
                 radius: screenWidth * 0.06,
-                backgroundImage: AssetImage("book.user.profileImage"),
+                backgroundImage:
+                    book.user.profileImage != null &&
+                            book.user.profileImage!.isNotEmpty
+                        ? CachedNetworkImageProvider(book.user.profileImage!)
+                        : const AssetImage('assets/profile/image.png')
+                            as ImageProvider,
               ),
               SizedBox(width: 15),
               Text(
