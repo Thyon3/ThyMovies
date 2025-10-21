@@ -43,7 +43,7 @@ class GetProfile extends _$GetProfile {
         context: context,
       );
       state = AsyncData(resposne);
-      ;
+      getProfile();
     } catch (error, stackTrace) {
       state = AsyncError(error, stackTrace);
     }

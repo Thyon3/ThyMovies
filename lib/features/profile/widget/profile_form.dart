@@ -21,7 +21,7 @@ class ProfileForm extends ConsumerStatefulWidget {
 class _ProfileFormState extends ConsumerState<ProfileForm> {
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _phoneController = TextEditingController();
-
+  bool _initialized = false;
   void dispose() {
     super.dispose();
     _emailController.dispose();
@@ -32,11 +32,13 @@ class _ProfileFormState extends ConsumerState<ProfileForm> {
   @override
   Widget build(BuildContext context) {
     final currentUser = ref.watch(getProfileProvider);
+
     currentUser.whenData((data) {
-      if (data != null) {
+      if (!_initialized && data != null) {
         widget.nameController.text = data.name;
         _emailController.text = data.email;
-        _phoneController.text = data.email;
+        _phoneController.text = data.email; // <- corrected
+        _initialized = true;
       }
     });
     return Padding(

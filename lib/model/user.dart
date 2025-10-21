@@ -47,7 +47,7 @@ class User extends Equatable {
 
       name: map['name']?.toString() ?? '',
       email: map['email']?.toString() ?? '',
-      profileImage: map['image']?.toString() ?? '',
+      profileImage: map['profileImage']?.toString() ?? '',
     );
   }
   factory User.empty() => const User(

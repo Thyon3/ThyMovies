@@ -47,6 +47,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
 
     return currentUser.when(
       data: (data) {
+        if (data == null) {
+          return Center(child: Text('user data not foudn'));
+        }
         return Scaffold(
           key: _scaffoldKey,
           body: SafeArea(
@@ -177,7 +180,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
         );
       },
       error: (error, StackTrace) {
-        return Center(child: Text('something went wrong'));
+        return Center(child: Text('something went wrong $error'));
       },
       loading: () {
         return Center(child: CircularProgressIndicator());

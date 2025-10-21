@@ -13,22 +13,22 @@ class ProfileSection extends ConsumerWidget {
     final currentUser = ref.watch(getProfileProvider);
     final screenWidth = MediaQuery.sizeOf(context).width;
     final screenHeight = MediaQuery.sizeOf(context).height;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
 
     return currentUser.when(
       data: (user) {
         return Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            // Profile picture
             CircleAvatar(
               radius: screenWidth * 0.13,
-              backgroundColor: Colors.grey[300],
               backgroundImage:
-                  user?.profileImage != null
-                      ? CachedNetworkImageProvider(user!.profileImage!)
-                      : null,
+                  user?.profileImage != null && user!.profileImage!.isNotEmpty
+                      ? CachedNetworkImageProvider(user.profileImage!)
+                      : const AssetImage('assets/profile/image.png')
+                          as ImageProvider,
               child:
-                  user?.profileImage == null
+                  (user?.profileImage == null && user!.profileImage!.isEmpty)
                       ? Icon(
                         Icons.person,
                         size: screenWidth * 0.12,
@@ -37,82 +37,35 @@ class ProfileSection extends ConsumerWidget {
                       : null,
             ),
             SizedBox(width: screenWidth * 0.06),
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  user?.name ?? 'User',
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: GoogleFonts.lato(
-                    textStyle: TextStyle(fontSize: screenWidth * 0.04),
+            // Name + stats
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  // User name
+                  Text(
+                    user?.name ?? 'User',
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: GoogleFonts.lato(
+                      textStyle: TextStyle(
+                        fontSize: screenWidth * 0.05,
+                        fontWeight: FontWeight.w500,
+                      ),
+                    ),
                   ),
-                ),
-                SizedBox(height: screenHeight * 0.01),
-                Row(
-                  children: [
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '284',
-                          style: appTextStyle.copyWith(
-                            fontSize: screenWidth * 0.04,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          'posts',
-                          style: appTextStyle.copyWith(
-                            fontSize: screenWidth * 0.033,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(width: screenWidth * 0.07),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '67',
-                          style: appTextStyle.copyWith(
-                            fontSize: screenWidth * 0.04,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          'followers',
-                          style: appTextStyle.copyWith(
-                            fontSize: screenWidth * 0.033,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                    SizedBox(width: screenWidth * 0.07),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '54',
-                          style: appTextStyle.copyWith(
-                            fontSize: screenWidth * 0.04,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        Text(
-                          'following',
-                          style: appTextStyle.copyWith(
-                            fontSize: screenWidth * 0.033,
-                            fontWeight: FontWeight.w400,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ],
+                  SizedBox(height: screenHeight * 0.01),
+                  // Posts / Followers / Following
+                  Row(
+                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                    children: [
+                      _buildStatItem('Posts', '284', screenWidth),
+                      _buildStatItem('Followers', '67', screenWidth),
+                      _buildStatItem('Following', '54', screenWidth),
+                    ],
+                  ),
+                ],
+              ),
             ),
           ],
         );
@@ -126,6 +79,28 @@ class ProfileSection extends ConsumerWidget {
               color: Colors.red,
             ),
           ),
+    );
+  }
+
+  Widget _buildStatItem(String label, String count, double screenWidth) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          count,
+          style: appTextStyle.copyWith(
+            fontSize: screenWidth * 0.04,
+            fontWeight: FontWeight.w300,
+          ),
+        ),
+        Text(
+          label,
+          style: appTextStyle.copyWith(
+            fontSize: screenWidth * 0.033,
+            fontWeight: FontWeight.w400,
+          ),
+        ),
+      ],
     );
   }
 }

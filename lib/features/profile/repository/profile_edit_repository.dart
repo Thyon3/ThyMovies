@@ -7,7 +7,7 @@ import 'package:responsive_online_shopping_uil/model/user.dart';
 
 class ProfileEditRepository {
   ProfileEditRepository(this._profileEditService);
-  ProfileEditServices _profileEditService;
+  final ProfileEditServices _profileEditService;
 
   // get your profile
 

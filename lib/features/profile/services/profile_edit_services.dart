@@ -72,7 +72,7 @@ class ProfileEditServices {
       },
     );
 
-    if (response.statusCode == 201) {
+    if (response.statusCode == 201 || response.statusCode == 200) {
       if (decoded is Map<String, String>) {
         return decoded;
       }
