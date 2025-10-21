@@ -10,11 +10,12 @@ class ApiConstants {
   static final commentLikeBaseUrl = 'http://10.0.2.2:3000/api/comments/comment';
   static final commentReplisBaseUrl =
       'http://10.0.2.2:3000/api/comments/comment';
+  static final profileBaseUrl = 'http://10.0.2.2:3000/api/user';
   static final Map<String, String> headers = {
     'Content-Type': 'application/json',
   };
   static final token =
-      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGQ0MzcxNDk2ODQ3NTE1Njk3MTY5N2UiLCJpYXQiOjE3NjA4NzE4NDAsImV4cCI6MTc2MTczNTg0MH0.AxqbXbrwC4GGT5IiFMAb7-Xk_zyiPRbejw7NNeukW6g';
+      'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOiI2OGQ0MzcxNDk2ODQ3NTE1Njk3MTY5N2UiLCJpYXQiOjE3NjA4NzU2MDQsImV4cCI6MTc2MTczOTYwNH0.2cWH_jOX_ss5v82DPr0wW3VwJZD18fmqSQ4fGkeGfDM';
 }
 
 final apiConstantsProvider = Provider<ApiConstants>((ref) {

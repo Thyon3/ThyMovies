@@ -1,21 +1,37 @@
+import 'dart:io';
 import 'package:flutter/material.dart';
-import 'package:flutter/widgets.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:image_picker/image_picker.dart';
+import 'package:responsive_online_shopping_uil/features/profile/controller/get_profile.dart';
 import 'package:responsive_online_shopping_uil/features/profile/widget/profile_form.dart';
 
-class EditProfile extends StatelessWidget {
+class EditProfile extends ConsumerStatefulWidget {
   const EditProfile({super.key});
 
   @override
+  ConsumerState<EditProfile> createState() => _EditProfileState();
+}
+
+class _EditProfileState extends ConsumerState<EditProfile> {
+  final TextEditingController _nameController = TextEditingController();
+  File? _selectedImage;
+
+  @override
   Widget build(BuildContext context) {
+    final currenUser = ref.watch(getProfileProvider);
+
     return Scaffold(
       appBar: AppBar(
         leading: IconButton(
-          onPressed: () {},
+          onPressed: () {
+            context.pop();
+          },
           icon: Icon(Icons.arrow_back_ios_new, size: 25),
         ),
         title: Text(
-          'Edit Your profile',
+          'Edit Your Profile',
           style: GoogleFonts.poppins(
             textStyle: TextStyle(fontSize: 25, fontWeight: FontWeight.w600),
           ),
@@ -31,7 +47,10 @@ class EditProfile extends StatelessWidget {
                 children: [
                   CircleAvatar(
                     radius: MediaQuery.sizeOf(context).width * 0.2,
-                    backgroundImage: AssetImage('assets/images/image.png'),
+                    backgroundImage:
+                        _selectedImage != null
+                            ? FileImage(_selectedImage!) as ImageProvider
+                            : AssetImage('assets/images/image.png'),
                   ),
                   Positioned(
                     top: MediaQuery.sizeOf(context).height * 0.12,
@@ -41,7 +60,7 @@ class EditProfile extends StatelessWidget {
                       backgroundColor: Theme.of(context).colorScheme.primary,
                       child: IconButton(
                         onPressed: () {
-                          showBottomPhotoOption(context);
+                          _showBottomPhotoOption(context);
                         },
                         icon: Icon(
                           Icons.camera_alt,
@@ -55,9 +74,20 @@ class EditProfile extends StatelessWidget {
               ),
             ),
             SizedBox(height: MediaQuery.sizeOf(context).height * 0.008),
-            ProfileForm(),
+            ProfileForm(nameController: _nameController),
             ElevatedButton(
-              onPressed: () {},
+              onPressed:
+                  ref.watch(getProfileProvider).isLoading
+                      ? null
+                      : () {
+                        ref
+                            .watch(getProfileProvider.notifier)
+                            .updateProfile(
+                              name: _nameController.text,
+                              image: _selectedImage!,
+                              context: context,
+                            );
+                      },
               style: ElevatedButton.styleFrom(
                 backgroundColor: Theme.of(context).colorScheme.primary,
                 padding: EdgeInsets.symmetric(
@@ -66,16 +96,19 @@ class EditProfile extends StatelessWidget {
                 ),
                 elevation: 5,
               ),
-              child: Text(
-                'Save Changes',
-                style: GoogleFonts.poppins(
-                  textStyle: TextStyle(
-                    fontSize: 23,
-                    fontWeight: FontWeight.w600,
-                    color: Colors.white,
-                  ),
-                ),
-              ),
+              child:
+                  ref.watch(getProfileProvider).isLoading
+                      ? CircularProgressIndicator()
+                      : Text(
+                        'Save Changes',
+                        style: GoogleFonts.poppins(
+                          textStyle: TextStyle(
+                            fontSize: 23,
+                            fontWeight: FontWeight.w600,
+                            color: Colors.white,
+                          ),
+                        ),
+                      ),
             ),
           ],
         ),
@@ -83,8 +116,7 @@ class EditProfile extends StatelessWidget {
     );
   }
 
-  void showBottomPhotoOption(BuildContext context) {
-    bool isDark = Theme.of(context).brightness == Brightness.dark;
+  void _showBottomPhotoOption(BuildContext context) {
     showModalBottomSheet(
       context: context,
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
@@ -101,7 +133,7 @@ class EditProfile extends StatelessWidget {
               children: [
                 Center(
                   child: Text(
-                    'Change Profile Pricture',
+                    'Change Profile Picture',
                     style: GoogleFonts.poppins(
                       textStyle: TextStyle(
                         fontSize: 22,
@@ -132,14 +164,12 @@ class EditProfile extends StatelessWidget {
                     color: Theme.of(context).colorScheme.primary,
                   ),
                   onTap: () {
-                    // todo use image picker to change the profile image
+                    Navigator.pop(context);
+                    _pickImage(ImageSource.camera);
                   },
                 ),
                 SizedBox(height: MediaQuery.sizeOf(context).height * 0.03),
                 ListTile(
-                  onTap: () {
-                    // todo use image picker to chang ethe profile image
-                  },
                   leading: Icon(
                     Icons.photo_library_outlined,
                     size: 30,
@@ -159,10 +189,25 @@ class EditProfile extends StatelessWidget {
                     size: 30,
                     color: Theme.of(context).colorScheme.primary,
                   ),
+                  onTap: () {
+                    Navigator.pop(context);
+                    _pickImage(ImageSource.gallery);
+                  },
                 ),
               ],
             ),
           ),
     );
+  }
+
+  Future<void> _pickImage(ImageSource source) async {
+    final ImagePicker _picker = ImagePicker();
+    final XFile? image = await _picker.pickImage(source: source);
+
+    if (image != null) {
+      setState(() {
+        _selectedImage = File(image.path);
+      });
+    }
   }
 }

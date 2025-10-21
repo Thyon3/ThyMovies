@@ -6,6 +6,8 @@ import 'package:responsive_online_shopping_uil/features/books/repository/book_re
 import 'package:responsive_online_shopping_uil/features/books/services/book_services.dart';
 import 'package:responsive_online_shopping_uil/features/comments/repository/comment_repository.dart';
 import 'package:responsive_online_shopping_uil/features/comments/services/comment_services.dart';
+import 'package:responsive_online_shopping_uil/features/profile/repository/profile_edit_repository.dart';
+import 'package:responsive_online_shopping_uil/features/profile/services/profile_edit_services.dart';
 import 'package:responsive_online_shopping_uil/services/socket_services.dart';
 
 final locator = GetIt.instance;
@@ -21,4 +23,8 @@ void setUp() {
   locator.registerLazySingleton(() => SocketService());
   locator.registerLazySingleton(() => CommentServices());
   locator.registerLazySingleton(() => CommentRepository(CommentServices()));
+  locator.registerLazySingleton(() => ProfileEditServices());
+  locator.registerLazySingleton<ProfileEditRepository>(
+    () => ProfileEditRepository(ProfileEditServices()),
+  );
 }

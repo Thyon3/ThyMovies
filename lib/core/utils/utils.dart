@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:http/http.dart' as http;
+import 'package:fluttertoast/fluttertoast.dart';
 
 class Utils {
   void showSanckBar(BuildContext context, String content) {
@@ -34,7 +35,14 @@ class Utils {
         onSuccess();
         break;
       default:
-        showSanckBar(context, jsonDecode(httpResponse.body)['message']);
+        Fluttertoast.showToast(
+          msg: jsonDecode(httpResponse.body)['message'],
+          toastLength: Toast.LENGTH_LONG,
+          gravity: ToastGravity.TOP, // TOP, CENTER
+          backgroundColor: Colors.red,
+          textColor: Colors.white,
+          fontSize: 16.0,
+        );
     }
   }
 }
