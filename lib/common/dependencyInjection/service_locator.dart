@@ -1,3 +1,4 @@
+import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_online_shopping_uil/core/utils/utils.dart';
 import 'package:responsive_online_shopping_uil/features/auth/repositories/auth_repository.dart';
@@ -6,6 +7,8 @@ import 'package:responsive_online_shopping_uil/features/books/repository/book_re
 import 'package:responsive_online_shopping_uil/features/books/services/book_services.dart';
 import 'package:responsive_online_shopping_uil/features/comments/repository/comment_repository.dart';
 import 'package:responsive_online_shopping_uil/features/comments/services/comment_services.dart';
+import 'package:responsive_online_shopping_uil/features/follows/repository/follows_repository.dart';
+import 'package:responsive_online_shopping_uil/features/follows/services/follows_services.dart';
 import 'package:responsive_online_shopping_uil/features/profile/repository/profile_edit_repository.dart';
 import 'package:responsive_online_shopping_uil/features/profile/services/profile_edit_services.dart';
 import 'package:responsive_online_shopping_uil/services/socket_services.dart';
@@ -26,5 +29,9 @@ void setUp() {
   locator.registerLazySingleton(() => ProfileEditServices());
   locator.registerLazySingleton<ProfileEditRepository>(
     () => ProfileEditRepository(ProfileEditServices()),
+  );
+  locator.registerLazySingleton<FollowsServices>(() => FollowsServices());
+  locator.registerLazySingleton<FollowsRepository>(
+    () => FollowsRepository(FollowsServices()),
   );
 }
