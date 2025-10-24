@@ -5,6 +5,8 @@ import 'package:responsive_online_shopping_uil/features/auth/forgotPassword/repo
 import 'package:responsive_online_shopping_uil/features/auth/forgotPassword/services/forgotPassword_service.dart';
 import 'package:responsive_online_shopping_uil/features/auth/repositories/auth_repository.dart';
 import 'package:responsive_online_shopping_uil/features/auth/services/auth_service.dart';
+import 'package:responsive_online_shopping_uil/features/auth/verifyOpt/services/verfiy_otp_services.dart';
+import 'package:responsive_online_shopping_uil/features/auth/view/verify_otp.dart';
 import 'package:responsive_online_shopping_uil/features/books/repository/book_repository.dart';
 import 'package:responsive_online_shopping_uil/features/books/services/book_services.dart';
 import 'package:responsive_online_shopping_uil/features/comments/repository/comment_repository.dart';

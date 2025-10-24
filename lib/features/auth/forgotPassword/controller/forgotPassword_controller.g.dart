@@ -7,7 +7,7 @@ part of 'forgotPassword_controller.dart';
 // **************************************************************************
 
 String _$forgotpasswordControllerHash() =>
-    r'bdddce4698271516245b2672d9afa4894c13a852';
+    r'94394b36a3a7d30de196f630051873e4be76ea12';
 
 /// See also [ForgotpasswordController].
 @ProviderFor(ForgotpasswordController)

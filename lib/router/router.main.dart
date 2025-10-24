@@ -16,14 +16,18 @@ final GoRouter router = GoRouter(
       builder: (context, state) => ForgotPassword(),
     ),
     GoRoute(
-      path: '/verifyPassword',
+      path: '/verifyPassword/:email',
       builder: (context, state) {
-        return VerifyOtp();
+        final email = state.pathParameters['email']!;
+        return VerifyOtp(email: email);
       },
     ),
     GoRoute(
-      path: '/resetPassword',
-      builder: (context, state) => ResetPassword(),
+      path: '/resetPassword/:email',
+      builder: (context, state) {
+        final email = state.pathParameters['email']!;
+        return ResetPassword(email: email);
+      },
     ),
     GoRoute(
       path: '/appMainScreen',

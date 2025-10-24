@@ -9,7 +9,7 @@ import 'package:responsive_online_shopping_uil/widget/custom_textfield.dart';
 import 'package:responsive_online_shopping_uil/widget/elevated_button.dart';
 
 class ResetPassword extends ConsumerStatefulWidget {
-  const ResetPassword({super.key});
+  const ResetPassword({super.key, required String email});
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() {

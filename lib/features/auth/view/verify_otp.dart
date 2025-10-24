@@ -1,15 +1,18 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:responsive_online_shopping_uil/features/auth/controllers/auth_state.dart';
+import 'package:responsive_online_shopping_uil/features/auth/verifyOpt/controllers/verify_otp_controller.dart';
 import 'package:responsive_online_shopping_uil/resources/constants/text_style.dart';
 import 'package:responsive_online_shopping_uil/theme/controller/theme_controller.dart';
 import 'package:responsive_online_shopping_uil/widget/custom_textfield.dart';
 import 'package:responsive_online_shopping_uil/widget/elevated_button.dart';
 
 class VerifyOtp extends ConsumerStatefulWidget {
-  const VerifyOtp({super.key});
+  const VerifyOtp({super.key, required this.email});
+  final String email;
 
   @override
   ConsumerState<ConsumerStatefulWidget> createState() {
@@ -89,16 +92,27 @@ class _VerifyOtpState extends ConsumerState<VerifyOtp> {
                 children: [
                   TextButton(
                     onPressed: () {
-                      showConfirmationDialog(context);
+                      ref
+                          .watch(verifyOtpControllerProvider.notifier)
+                          .verifyOtp(
+                            email: widget.email,
+                            context: context,
+                            otp: _verifyOtp.text,
+                          );
+                      // showConfirmationDialog(context);
                     },
-                    child: Text(
-                      'verify otp',
-                      style: appTextStyle.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontSize: MediaQuery.sizeOf(context).width * 0.04,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    child:
+                        ref.watch(verifyOtpControllerProvider).isLoading
+                            ? SpinKitThreeBounce(size: 30, color: Colors.green)
+                            : Text(
+                              'verify otp',
+                              style: appTextStyle.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontSize:
+                                    MediaQuery.sizeOf(context).width * 0.04,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                   ),
                 ],
               ),
