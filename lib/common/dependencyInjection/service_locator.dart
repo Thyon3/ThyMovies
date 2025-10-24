@@ -1,6 +1,8 @@
 import 'package:flutter/rendering.dart';
 import 'package:get_it/get_it.dart';
 import 'package:responsive_online_shopping_uil/core/utils/utils.dart';
+import 'package:responsive_online_shopping_uil/features/auth/forgotPassword/repository/forgotPassword_repository.dart';
+import 'package:responsive_online_shopping_uil/features/auth/forgotPassword/services/forgotPassword_service.dart';
 import 'package:responsive_online_shopping_uil/features/auth/repositories/auth_repository.dart';
 import 'package:responsive_online_shopping_uil/features/auth/services/auth_service.dart';
 import 'package:responsive_online_shopping_uil/features/books/repository/book_repository.dart';
@@ -33,5 +35,11 @@ void setUp() {
   locator.registerLazySingleton<FollowsServices>(() => FollowsServices());
   locator.registerLazySingleton<FollowsRepository>(
     () => FollowsRepository(FollowsServices()),
+  );
+  locator.registerLazySingleton<ForgotpasswordService>(
+    () => ForgotpasswordService(),
+  );
+  locator.registerLazySingleton<ForgotpasswordRepository>(
+    () => ForgotpasswordRepository(ForgotpasswordService()),
   );
 }

@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:get/get.dart';
 import 'package:responsive_online_shopping_uil/features/auth/services/auth_service.dart';
 import 'package:responsive_online_shopping_uil/model/user.dart';
 

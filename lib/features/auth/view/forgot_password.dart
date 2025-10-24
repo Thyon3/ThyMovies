@@ -1,8 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
 import 'package:go_router/go_router.dart';
 import 'package:responsive_online_shopping_uil/features/auth/controllers/auth_state.dart';
+import 'package:responsive_online_shopping_uil/features/auth/forgotPassword/controller/forgotPassword_controller.dart';
 import 'package:responsive_online_shopping_uil/resources/constants/text_style.dart';
 import 'package:responsive_online_shopping_uil/theme/controller/theme_controller.dart';
 import 'package:responsive_online_shopping_uil/widget/custom_textfield.dart';
@@ -19,7 +21,7 @@ class ForgotPassword extends ConsumerStatefulWidget {
 
 class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
   final TextEditingController _emailController = TextEditingController();
-  final TextEditingController _passwordController = TextEditingController();
+
   void init() {
     super.initState();
   }
@@ -27,7 +29,6 @@ class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
   void dispose() {
     super.dispose();
     _emailController.dispose();
-    _passwordController.dispose();
   }
 
   @override
@@ -72,16 +73,26 @@ class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
                 children: [
                   TextButton(
                     onPressed: () {
-                      showConfirmationDialog(context);
+                      // showConfirmationDialog(context);   show this on success
+                      ref
+                          .watch(forgotpasswordControllerProvider.notifier)
+                          .forgotPassword(
+                            email: _emailController.text,
+                            context: context,
+                          );
                     },
-                    child: Text(
-                      'Send Reset Code',
-                      style: appTextStyle.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontSize: MediaQuery.sizeOf(context).width * 0.04,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    child:
+                        ref.watch(forgotpasswordControllerProvider).isLoading
+                            ? SpinKitThreeBounce(size: 30, color: Colors.green)
+                            : Text(
+                              'Send Reset Code',
+                              style: appTextStyle.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontSize:
+                                    MediaQuery.sizeOf(context).width * 0.04,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                   ),
                 ],
               ),
