@@ -1,16 +1,19 @@
+import 'dart:convert';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_spinkit/flutter_spinkit.dart';
+import 'package:fluttertoast/fluttertoast.dart';
 import 'package:go_router/go_router.dart';
-import 'package:responsive_online_shopping_uil/features/auth/controllers/auth_state.dart';
+import 'package:responsive_online_shopping_uil/features/auth/resetPassword/controllers/reset_password_controller.dart';
 import 'package:responsive_online_shopping_uil/resources/constants/text_style.dart';
 import 'package:responsive_online_shopping_uil/theme/controller/theme_controller.dart';
 import 'package:responsive_online_shopping_uil/widget/custom_textfield.dart';
-import 'package:responsive_online_shopping_uil/widget/elevated_button.dart';
 
 class ResetPassword extends ConsumerStatefulWidget {
-  const ResetPassword({super.key, required String email});
-
+  ResetPassword({super.key, required this.email});
+  final String email;
   @override
   ConsumerState<ConsumerStatefulWidget> createState() {
     return _ResetPasswordState();
@@ -70,7 +73,7 @@ class _ResetPasswordState extends ConsumerState<ResetPassword> {
               CustomTextfield(
                 label: 'confirm new password',
                 isPassowrd: true,
-                controller: _newPasswordController,
+                controller: _confirmNewPasswrodController,
                 keyboardType: TextInputType.text,
                 prefixIcon: Icons.lock_sharp,
               ),
@@ -80,16 +83,38 @@ class _ResetPasswordState extends ConsumerState<ResetPassword> {
                 children: [
                   TextButton(
                     onPressed: () {
-                      showConfirmationDialog(context);
+                      if (_newPasswordController.text ==
+                          _confirmNewPasswrodController.text) {
+                        ref
+                            .watch(resetPasswordControllerProvider.notifier)
+                            .resetPassword(
+                              email: widget.email,
+                              context: context,
+                              newPassword: _newPasswordController.text,
+                            );
+                      } else {
+                        Fluttertoast.showToast(
+                          msg: 'passwords are not the same ',
+                          toastLength: Toast.LENGTH_LONG,
+                          gravity: ToastGravity.CENTER, // TOP, CENTER
+                          backgroundColor: Colors.red,
+                          textColor: Colors.white,
+                          fontSize: 16.0,
+                        );
+                      }
                     },
-                    child: Text(
-                      'Reset Password',
-                      style: appTextStyle.copyWith(
-                        color: Theme.of(context).colorScheme.primary,
-                        fontSize: MediaQuery.sizeOf(context).width * 0.04,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
+                    child:
+                        ref.watch(resetPasswordControllerProvider).isLoading
+                            ? SpinKitThreeBounce(size: 30, color: Colors.green)
+                            : Text(
+                              'Reset Password',
+                              style: appTextStyle.copyWith(
+                                color: Theme.of(context).colorScheme.primary,
+                                fontSize:
+                                    MediaQuery.sizeOf(context).width * 0.04,
+                                fontWeight: FontWeight.w700,
+                              ),
+                            ),
                   ),
                 ],
               ),

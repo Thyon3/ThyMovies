@@ -7,7 +7,7 @@ part of 'verify_otp_controller.dart';
 // **************************************************************************
 
 String _$verifyOtpControllerHash() =>
-    r'b9c8e731fbdd82f3cd05e7eeb08bfea6dca31c88';
+    r'd4ab3310bf573cc99d4de0fba332cb0b2626bc30';
 
 /// See also [VerifyOtpController].
 @ProviderFor(VerifyOtpController)
