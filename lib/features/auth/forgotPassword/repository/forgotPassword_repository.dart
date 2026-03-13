@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:responsive_online_shopping_uil/features/auth/forgotPassword/model/forgotPassword.dart';
 import 'package:responsive_online_shopping_uil/features/auth/forgotPassword/services/forgotPassword_service.dart';
-import 'package:responsive_online_shopping_uil/features/auth/forgotPassword/model/forgotPassword.dart';
-import 'package:responsive_online_shopping_uil/features/auth/view/forgot_password.dart';
 
 class ForgotpasswordRepository {
   ForgotpasswordRepository(this._forgotpasswordService);
