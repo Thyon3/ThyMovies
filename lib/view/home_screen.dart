@@ -11,6 +11,7 @@ import 'package:responsive_online_shopping_uil/theme/controller/theme_controller
 import 'package:responsive_online_shopping_uil/widget/book_card.dart';
 import 'package:responsive_online_shopping_uil/widget/home_screen_custom_text_field.dart';
 import 'package:responsive_online_shopping_uil/widgets/modern_refresh_indicator.dart';
+import 'package:responsive_online_shopping_uil/widgets/infinite_scroll_list.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -21,7 +22,6 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   final TextEditingController _searchController = TextEditingController();
-  final ScrollController _scrollController = ScrollController();
   int _page = 1;
   final int _limit = 10;
 
@@ -34,25 +34,11 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
           .read(bookProviderProvider.notifier)
           .getAllBooks(page: _page, limit: _limit, isRefresh: true);
     });
-
-    // Add scroll listener for pagination
-    _scrollController.addListener(() {
-      if (_scrollController.position.pixels >=
-              _scrollController.position.maxScrollExtent - 200 &&
-          !ref.read(bookProviderProvider).isLoading &&
-          _page <= ref.read(bookProviderProvider.notifier).totalPages) {
-        _page++;
-        ref
-            .read(bookProviderProvider.notifier)
-            .getAllBooks(page: _page, limit: _limit);
-      }
-    });
   }
 
   @override
   void dispose() {
     _searchController.dispose();
-    _scrollController.dispose();
     super.dispose();
   }
 
@@ -75,133 +61,12 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
               .getAllBooks(page: _page, limit: _limit, isRefresh: true);
         },
         child: SingleChildScrollView(
-          controller: _scrollController,
           child: Column(
             children: [
-              Stack(
-                children: [
-                  Container(
-                    padding: EdgeInsets.only(
-                      top: screenHeight * 0.09,
-                      right: screenWidth * 0.03,
-                      left: screenWidth * 0.03,
-                      bottom: 5,
-                    ),
-                    height: screenHeight * 0.25,
-                    width: double.infinity,
-                    decoration: BoxDecoration(
-                      gradient: LinearGradient(
-                        colors: [
-                          Theme.of(context).colorScheme.primary,
-                          Theme.of(context).colorScheme.primary,
-                          Theme.of(context).colorScheme.primary,
-                        ],
-                      ),
-                      borderRadius: BorderRadius.only(
-                        bottomLeft: Radius.circular(40),
-                        bottomRight: Radius.circular(40),
-                      ),
-                    ),
-                    child: Column(
-                      children: [
-                        Row(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            CircleAvatar(
-                              radius: screenWidth * 0.036,
-                              backgroundColor: Colors.white,
-                              backgroundImage:
-                                  user.profileImage != null
-                                      ? NetworkImage(user.profileImage!)
-                                      : AssetImage(
-                                            "assets/images/default_user.png",
-                                          )
-                                          as ImageProvider,
-                            ),
-                            SizedBox(width: screenWidth * 0.01),
-                            Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  'Hello, ${user.name}',
-                                  style: appTextStyle.copyWith(
-                                    fontSize: screenWidth * 0.025,
-                                    color: Colors.white,
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                                Text(
-                                  'Looking for a Book today?',
-                                  style: appTextStyle.copyWith(
-                                    fontSize: screenWidth * 0.017,
-                                    color: Colors.white.withAlpha(170),
-                                    fontWeight: FontWeight.w600,
-                                  ),
-                                ),
-                              ],
-                            ),
-                            Spacer(),
-                            Container(
-                              width: screenWidth * 0.065,
-                              height: screenWidth * 0.065,
-                              decoration: BoxDecoration(
-                                color: Colors.white,
-                                borderRadius: BorderRadius.circular(20),
-                              ),
-                              child: Center(
-                                child: IconButton(
-                                  onPressed: () {
-                                    // Handle notification tap
-                                  },
-                                  icon: Icon(
-                                    Iconsax.notification5,
-                                    color: primaryColor,
-                                    size: screenHeight * 0.05,
-                                  ),
-                                ),
-                              ),
-                            ),
-                          ],
-                        ),
-                        SizedBox(height: screenHeight * 0.02),
-                        Padding(
-                          padding: EdgeInsets.only(top: 5, left: 20, right: 20),
-                          child: HomeScreenCustomTextField(
-                            label: 'Search',
-                            keyboardType: TextInputType.text,
-                            controller: _searchController,
-                            prefixIcon: Icons.search_rounded,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Positioned(
-                    top: screenHeight * 0.086,
-                    left: screenWidth * 0.342,
-                    child: Container(
-                      padding: EdgeInsets.all(5),
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        color: Colors.blue,
-                      ),
-                      child: Text(
-                        '43', // Replace with dynamic notification count
-                        style: appTextStyle.copyWith(
-                          fontSize: screenWidth * 0.015,
-                          fontWeight: FontWeight.w500,
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              IconButton(
-                onPressed: () {
-                  ref.read(themeProvider.notifier).toggleTheme();
-                },
-                icon: Icon(isDark ? Icons.light_mode : Icons.dark_mode),
-              ),
+              // Header section
+              _buildHeader(context, isDark, screenHeight, screenWidth, primaryColor),
+              
+              // Books list with infinite scroll
               Padding(
                 padding: EdgeInsets.only(
                   left: screenWidth * 0.03,
@@ -210,69 +75,180 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 ),
                 child: booksState.when(
                   data: (books) {
-                    return Column(
-                      children: [
-                        ListView.builder(
-                          shrinkWrap: true,
-                          physics: NeverScrollableScrollPhysics(),
-                          itemCount:
-                              books.length +
-                              (_page <=
-                                      ref
-                                          .read(bookProviderProvider.notifier)
-                                          .totalPages
-                                  ? 1
-                                  : 0),
-                          itemBuilder: (context, index) {
-                            if (index == books.length) {
-                              return Padding(
-                                padding: EdgeInsets.all(16.0),
-                                child: Center(
-                                  child: CircularProgressIndicator(),
-                                ),
-                              );
-                            }
-                            final book = books[index];
-                            return Column(
-                              children: [
-                                BookCard(book: book),
-                                SizedBox(height: screenHeight * 0.06),
-                              ],
-                            );
-                          },
-                        ),
-                      ],
+                    return OptimizedInfiniteScrollList<Book>(
+                      items: books,
+                      isLoading: booksState.isLoading ?? false,
+                      hasError: false,
+                      onLoadMore: () {
+                        if (_page <= ref.read(bookProviderProvider.notifier).totalPages) {
+                          _page++;
+                          ref
+                              .read(bookProviderProvider.notifier)
+                              .getAllBooks(page: _page, limit: _limit);
+                        }
+                      },
+                      itemBuilder: (context, book, index) {
+                        return Column(
+                          children: [
+                            BookCard(book: book),
+                            SizedBox(height: screenHeight * 0.06),
+                          ],
+                        );
+                      },
+                      padding: EdgeInsets.zero,
+                      shrinkWrap: true,
+                      physics: const NeverScrollableScrollPhysics(),
                     );
                   },
-                  loading: () => Center(child: CircularProgressIndicator()),
-                  error:
-                      (error, stack) => Center(
-                        child: Column(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            Text('Error: $error'),
-                            ElevatedButton(
-                              onPressed: () {
-                                _page = 1;
-                                ref
-                                    .read(bookProviderProvider.notifier)
-                                    .getAllBooks(
-                                      page: _page,
-                                      limit: _limit,
-                                      isRefresh: true,
-                                    );
-                              },
-                              child: Text('Retry'),
-                            ),
-                          ],
+                  loading: () => const Center(child: CircularProgressIndicator()),
+                  error: (error, stack) => Center(
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        Text('Error: $error'),
+                        ElevatedButton(
+                          onPressed: () {
+                            _page = 1;
+                            ref
+                                .read(bookProviderProvider.notifier)
+                                .getAllBooks(
+                                  page: _page,
+                                  limit: _limit,
+                                  isRefresh: true,
+                                );
+                          },
+                          child: const Text('Retry'),
                         ),
-                      ),
+                      ],
+                    ),
+                  ),
                 ),
               ),
             ],
           ),
         ),
       ),
+    );
+  }
+
+  Widget _buildHeader(BuildContext context, bool isDark, double screenHeight, double screenWidth, Color primaryColor) {
+    return Stack(
+      children: [
+        Container(
+          padding: EdgeInsets.only(
+            top: screenHeight * 0.09,
+            right: screenWidth * 0.03,
+            left: screenWidth * 0.03,
+            bottom: 5,
+          ),
+          height: screenHeight * 0.25,
+          width: double.infinity,
+          decoration: BoxDecoration(
+            gradient: LinearGradient(
+              colors: [
+                Theme.of(context).colorScheme.primary,
+                Theme.of(context).colorScheme.primary,
+                Theme.of(context).colorScheme.primary,
+              ],
+            ),
+            borderRadius: BorderRadius.only(
+              bottomLeft: Radius.circular(40),
+              bottomRight: Radius.circular(40),
+            ),
+          ),
+          child: Column(
+            children: [
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  CircleAvatar(
+                    radius: screenWidth * 0.036,
+                    backgroundColor: Colors.white,
+                    backgroundImage:
+                        user.profileImage != null
+                            ? NetworkImage(user.profileImage!)
+                            : AssetImage(
+                                  "assets/images/default_user.png",
+                                )
+                                as ImageProvider,
+                  ),
+                  SizedBox(width: screenWidth * 0.01),
+                  Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Hello, ${user.name}',
+                        style: appTextStyle.copyWith(
+                          fontSize: screenWidth * 0.025,
+                          color: Colors.white,
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                      Text(
+                        'Looking for a Book today?',
+                        style: appTextStyle.copyWith(
+                          fontSize: screenWidth * 0.017,
+                          color: Colors.white.withAlpha(170),
+                          fontWeight: FontWeight.w600,
+                        ),
+                      ),
+                    ],
+                  ),
+                  Spacer(),
+                  Container(
+                    width: screenWidth * 0.065,
+                    height: screenWidth * 0.065,
+                    decoration: BoxDecoration(
+                      color: Colors.white,
+                      borderRadius: BorderRadius.circular(20),
+                    ),
+                    child: Center(
+                      child: IconButton(
+                        onPressed: () {
+                          // Handle notification tap
+                        },
+                        icon: Icon(
+                          Iconsax.notification5,
+                          color: primaryColor,
+                          size: screenHeight * 0.05,
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+              SizedBox(height: screenHeight * 0.02),
+              Padding(
+                padding: EdgeInsets.only(top: 5, left: 20, right: 20),
+                child: HomeScreenCustomTextField(
+                  label: 'Search',
+                  keyboardType: TextInputType.text,
+                  controller: _searchController,
+                  prefixIcon: Icons.search_rounded,
+                ),
+              ),
+            ],
+          ),
+        ),
+        Positioned(
+          top: screenHeight * 0.086,
+          left: screenWidth * 0.342,
+          child: Container(
+            padding: EdgeInsets.all(5),
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: Colors.blue,
+            ),
+            child: Text(
+              '43', // Replace with dynamic notification count
+              style: appTextStyle.copyWith(
+                fontSize: screenWidth * 0.015,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+        ),
+      ],
     );
   }
 }
