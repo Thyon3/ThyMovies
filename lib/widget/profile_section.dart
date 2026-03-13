@@ -2,6 +2,7 @@ import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:google_fonts/google_fonts.dart';
+import 'package:path/path.dart';
 import 'package:responsive_online_shopping_uil/features/follows/controllers/following_controller.dart';
 import 'package:responsive_online_shopping_uil/features/profile/controller/get_profile.dart';
 import 'package:responsive_online_shopping_uil/resources/constants/text_style.dart';
@@ -35,23 +36,29 @@ class ProfileSection extends ConsumerWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 // Profile picture
-                CircleAvatar(
-                  radius: screenWidth * 0.13,
-                  backgroundImage:
-                      user.profileImage?.isNotEmpty ?? false
-                          ? CachedNetworkImageProvider(user.profileImage!)
-                          : const AssetImage('assets/images/profile.png')
-                              as ImageProvider,
-                  child:
-                      user.profileImage?.isNotEmpty ?? false
-                          ? null
-                          : Icon(
-                            Icons.person,
-                            size: screenWidth * 0.12,
-                            color: Colors.grey[700],
-                          ),
+                Container(
+                  decoration: BoxDecoration(
+                    shape: BoxShape.circle,
+                    border: Border.all(color: Colors.white, width: 2),
+                  ),
+                  child: CircleAvatar(
+                    radius: screenWidth * 0.15,
+                    backgroundImage:
+                        user.profileImage?.isNotEmpty ?? false
+                            ? CachedNetworkImageProvider(user.profileImage!)
+                            : const AssetImage('assets/images/profile.png')
+                                as ImageProvider,
+                    child:
+                        user.profileImage?.isNotEmpty ?? false
+                            ? null
+                            : Icon(
+                              Icons.person,
+                              size: screenWidth * 0.15,
+                              color: Colors.grey[700],
+                            ),
+                  ),
                 ),
-                SizedBox(width: screenWidth * 0.06),
+                SizedBox(width: screenWidth * 0.05),
                 // Name + stats
                 Expanded(
                   child: Column(
@@ -62,38 +69,34 @@ class ProfileSection extends ConsumerWidget {
                         user.name.isNotEmpty ? user.name : 'User',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: GoogleFonts.lato(
+                        style: GoogleFonts.roboto(
                           textStyle: TextStyle(
-                            fontSize: screenWidth * 0.05,
-                            fontWeight: FontWeight.w500,
+                            fontSize: screenWidth * 0.05, // ~22-24sp
+                            fontWeight: FontWeight.w500, // Bold like Instagram
                           ),
                         ),
                       ),
-                      SizedBox(height: screenHeight * 0.01),
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          return Row(
-                            mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              _buildStatItem(
-                                'Posts',
-                                '7' ?? '0',
-                                constraints.maxWidth / 3,
-                              ),
-                              _buildStatItem(
-                                'Followers',
-                                (followers?.followersCount ?? 0).toString(),
-                                constraints.maxWidth / 3,
-                              ),
-                              _buildStatItem(
-                                'Following',
-                                (following?.followingCount ?? 0).toString(),
-                                constraints.maxWidth / 3,
-                              ),
-                            ],
-                          );
-                        },
+                      SizedBox(height: screenHeight * 0.02), // More spacing
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildStatItem(
+                            'Posts',
+                            '7' ?? '0',
+                            screenWidth * 0.25,
+                          ),
+                          _buildStatItem(
+                            'Followers',
+                            (followers?.followersCount ?? 0).toString(),
+                            screenWidth * 0.25,
+                          ),
+                          _buildStatItem(
+                            'Following',
+                            (following?.followingCount ?? 0).toString(),
+                            screenWidth * 0.25,
+                          ),
+                        ],
                       ),
                     ],
                   ),
@@ -132,21 +135,25 @@ class ProfileSection extends ConsumerWidget {
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
       child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
+        mainAxisAlignment: MainAxisAlignment.center,
         children: [
           Text(
             count,
-            style: appTextStyle.copyWith(
-              fontSize: maxWidth * 0.12,
-              fontWeight: FontWeight.w300,
+            style: GoogleFonts.roboto(
+              textStyle: TextStyle(
+                fontSize: maxWidth * 0.14,
+                fontWeight: FontWeight.w700,
+              ),
             ),
             overflow: TextOverflow.ellipsis,
           ),
           Text(
             label,
-            style: appTextStyle.copyWith(
-              fontSize: maxWidth * 0.1,
-              fontWeight: FontWeight.w400,
+            style: GoogleFonts.roboto(
+              textStyle: TextStyle(
+                fontSize: maxWidth * 0.15, // ~14sp
+                fontWeight: FontWeight.w400,
+              ),
             ),
             overflow: TextOverflow.ellipsis,
           ),
@@ -162,36 +169,42 @@ class ProfileSection extends ConsumerWidget {
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          CircleAvatar(
-            radius: screenWidth * 0.13,
-            backgroundColor: Colors.grey[300],
+          Container(
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              border: Border.all(color: Colors.white, width: 2),
+            ),
+            child: CircleAvatar(
+              radius: screenWidth * 0.18,
+              backgroundColor: Colors.grey[300],
+            ),
           ),
-          SizedBox(width: screenWidth * 0.06),
+          SizedBox(width: screenWidth * 0.05),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Container(
-                  width: screenWidth * 0.3,
-                  height: screenHeight * 0.03,
+                  width: screenWidth * 0.4,
+                  height: screenHeight * 0.035,
                   color: Colors.grey[300],
                 ),
-                SizedBox(height: screenHeight * 0.01),
+                SizedBox(height: screenHeight * 0.02),
                 Row(
-                  mainAxisAlignment: MainAxisAlignment.start,
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
                   children: List.generate(
                     3,
                     (_) => Column(
                       children: [
                         Container(
-                          width: screenWidth * 0.1,
-                          height: screenHeight * 0.02,
+                          width: screenWidth * 0.15,
+                          height: screenHeight * 0.03,
                           color: Colors.grey[300],
                         ),
-                        SizedBox(height: screenHeight * 0.005),
+                        SizedBox(height: screenHeight * 0.01),
                         Container(
-                          width: screenWidth * 0.15,
-                          height: screenHeight * 0.015,
+                          width: screenWidth * 0.2,
+                          height: screenHeight * 0.02,
                           color: Colors.grey[300],
                         ),
                       ],
