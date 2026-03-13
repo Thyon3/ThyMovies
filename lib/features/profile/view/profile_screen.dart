@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:responsive_online_shopping_uil/features/auth/controllers/auth_state.dart';
 import 'package:responsive_online_shopping_uil/features/profile/controller/get_profile.dart';
+import 'package:responsive_online_shopping_uil/features/profile/widget/my_posts.dart';
 import 'package:responsive_online_shopping_uil/model/book.dart';
 import 'package:responsive_online_shopping_uil/model/user.dart';
 import 'package:responsive_online_shopping_uil/resources/constants/text_style.dart';
@@ -48,7 +49,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
     return currentUser.when(
       data: (data) {
         if (data == null) {
-          return Center(child: Text('user data not foudn'));
+          return Center(child: Text('user data not found'));
         }
         return Scaffold(
           key: _scaffoldKey,
@@ -139,11 +140,25 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                     SliverPersistentHeader(
                       pinned: true,
                       delegate: _SliverTabBarDelegate(
-                        TabBar(
+                        decoration: BoxDecoration(
+                          color: Theme.of(context).scaffoldBackgroundColor,
+
+                          boxShadow: [
+                            BoxShadow(
+                              color: Colors.black.withOpacity(0.1),
+                              blurRadius: 4,
+                              offset: const Offset(0, 2),
+                            ),
+                          ],
+                        ),
+                        tabBar: TabBar(
                           controller: _tabController,
-                          indicatorColor: Colors.black,
-                          labelColor: Colors.black,
-                          unselectedLabelColor: Colors.grey,
+                          indicatorColor: Theme.of(context).colorScheme.primary,
+                          labelColor: Theme.of(context).colorScheme.primary,
+                          unselectedLabelColor:
+                              Theme.of(context).brightness == Brightness.dark
+                                  ? Colors.white
+                                  : Colors.black,
                           tabs: const [
                             Tab(icon: Icon(Icons.grid_on)), // posts
                             Tab(icon: Icon(Icons.movie)), // reels
@@ -158,17 +173,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
                 controller: _tabController,
                 children: [
                   // Posts tab (using GridView as in previous examples)
-                  GridView.builder(
-                    gridDelegate:
-                        const SliverGridDelegateWithFixedCrossAxisCount(
-                          crossAxisCount: 3,
-                          crossAxisSpacing: 2,
-                          mainAxisSpacing: 2,
-                        ),
-                    itemCount: 30,
-                    itemBuilder:
-                        (context, index) => Container(color: Colors.grey[300]),
-                  ),
+                  MyPosts(),
                   // Reels tab
                   const Center(child: Text("Reels content")),
                   // Tagged tab
@@ -288,15 +293,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen>
   }
 }
 
-/// Helper class for sticky TabBar
 class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
-  final TabBar _tabBar;
-  _SliverTabBarDelegate(this._tabBar);
+  final TabBar tabBar;
+  final BoxDecoration? decoration;
 
-  @override
-  double get minExtent => _tabBar.preferredSize.height;
-  @override
-  double get maxExtent => _tabBar.preferredSize.height;
+  _SliverTabBarDelegate({required this.tabBar, this.decoration});
 
   @override
   Widget build(
@@ -304,9 +305,31 @@ class _SliverTabBarDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    return Container(color: Colors.white, child: _tabBar);
+    return Container(
+      decoration:
+          decoration ??
+          BoxDecoration(
+            color: Theme.of(context).scaffoldBackgroundColor,
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withOpacity(0.05),
+                offset: const Offset(0, 2),
+                blurRadius: 4,
+              ),
+            ],
+          ),
+      child: tabBar,
+    );
   }
 
   @override
-  bool shouldRebuild(_SliverTabBarDelegate oldDelegate) => false;
+  double get maxExtent => tabBar.preferredSize.height;
+
+  @override
+  double get minExtent => tabBar.preferredSize.height;
+
+  @override
+  bool shouldRebuild(covariant _SliverTabBarDelegate oldDelegate) {
+    return oldDelegate.tabBar != tabBar || oldDelegate.decoration != decoration;
+  }
 }
