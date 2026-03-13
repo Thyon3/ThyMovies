@@ -19,16 +19,33 @@ class ForgotPassword extends ConsumerStatefulWidget {
   }
 }
 
-class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
+class _ForgotPasswordState extends ConsumerState<ForgotPassword>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _emailController = TextEditingController();
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
 
-  void init() {
+  @override
+  void initState() {
     super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeInOut,
+      ),
+    );
+    _animationController.forward();
   }
 
+  @override
   void dispose() {
-    super.dispose();
+    _animationController.dispose();
     _emailController.dispose();
+    super.dispose();
   }
 
   @override
@@ -36,75 +53,212 @@ class _ForgotPasswordState extends ConsumerState<ForgotPassword> {
     final isDark = Theme.of(context).colorScheme.brightness == Brightness.dark;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final isLoading = ref.watch(forgotpasswordControllerProvider).isLoading;
+    
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.08,
-            vertical: screenHeight * 0.05,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Text(
-                'Reset your Password',
-                style: appTextStyle.copyWith(
-                  fontSize: screenWidth * 0.05,
-                  fontWeight: FontWeight.w600,
-                  color:
-                      isDark
-                          ? Colors.white54
-                          : const Color.fromARGB(167, 0, 0, 0),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: isDark
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    const Color(0xFF1a1a1a),
+                    const Color(0xFF0d0d0d),
+                    const Color(0xFF1a1a1a),
+                  ],
+                )
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white,
+                    const Color(0xFFf8f9fa),
+                    const Color(0xFFf0f2f5),
+                  ],
+                ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.08,
+                  vertical: screenHeight * 0.05,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: screenHeight * 0.05),
+                    // Back Button
+                    IconButton(
+                      onPressed: () {
+                        context.pop();
+                      },
+                      icon: Icon(
+                        Icons.arrow_back_ios,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    // Title and Description
+                    Center(
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(15),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [
+                                  Theme.of(context).colorScheme.primary,
+                                  Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withOpacity(0.7),
+                                ],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withOpacity(0.3),
+                                  blurRadius: 20,
+                                  spreadRadius: 2,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.lock_reset_outlined,
+                              size: 40,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.02),
+                          Text(
+                            'Forgot Password?',
+                            style: appTextStyle.copyWith(
+                              fontSize: screenWidth * 0.08,
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? Colors.white : Colors.black87,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.01),
+                          Text(
+                            'Enter your email and we\'ll send\nyou a reset code',
+                            textAlign: TextAlign.center,
+                            style: appTextStyle.copyWith(
+                              fontSize: screenWidth * 0.04,
+                              fontWeight: FontWeight.w400,
+                              color: isDark ? Colors.white70 : Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.05),
+                    // Email Input
+                    Text(
+                      'Email',
+                      style: appTextStyle.copyWith(
+                        fontSize: screenWidth * 0.045,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    CustomTextfield(
+                      label: 'Enter your email',
+                      isPassowrd: false,
+                      controller: _emailController,
+                      keyboardType: TextInputType.emailAddress,
+                      prefixIcon: Icons.email_outlined,
+                    ),
+                    SizedBox(height: screenHeight * 0.05),
+                    // Send Reset Code Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: isLoading
+                            ? null
+                            : () {
+                                ref
+                                    .watch(forgotpasswordControllerProvider.notifier)
+                                    .forgotPassword(
+                                      email: _emailController.text,
+                                      context: context,
+                                    );
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          padding: EdgeInsets.symmetric(
+                            vertical: screenHeight * 0.02,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          elevation: 5,
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor:
+                                      AlwaysStoppedAnimation<Color>(Colors.white),
+                                ),
+                              )
+                            : Text(
+                                'Send Reset Code',
+                                style: appTextStyle.copyWith(
+                                  color: Colors.white,
+                                  fontSize: screenWidth * 0.05,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.03),
+                    Center(
+                      child: TextButton(
+                        onPressed: () {
+                          context.go('/login');
+                        },
+                        child: Text(
+                          'Remember your password? Sign In',
+                          style: appTextStyle.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    // Theme Toggle
+                    Center(
+                      child: IconButton(
+                        onPressed: () {
+                          ref.watch(themeProvider.notifier).toggleTheme();
+                        },
+                        icon: Icon(
+                          isDark ? Icons.light_mode : Icons.dark_mode,
+                          size: 28,
+                        ),
+                        color: isDark ? Colors.white60 : Colors.black54,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: screenHeight * 0.01),
-              CustomTextfield(
-                label: 'Enter Your email',
-                isPassowrd: false,
-                controller: _emailController,
-                keyboardType: TextInputType.text,
-                prefixIcon: Icons.email_outlined,
-              ),
-
-              SizedBox(height: screenHeight * 0.001),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      // showConfirmationDialog(context);   show this on success
-                      ref
-                          .watch(forgotpasswordControllerProvider.notifier)
-                          .forgotPassword(
-                            email: _emailController.text,
-                            context: context,
-                          );
-                    },
-                    child:
-                        ref.watch(forgotpasswordControllerProvider).isLoading
-                            ? SpinKitThreeBounce(size: 30, color: Colors.green)
-                            : Text(
-                              'Send Reset Code',
-                              style: appTextStyle.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontSize:
-                                    MediaQuery.sizeOf(context).width * 0.04,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                  ),
-                ],
-              ),
-              SizedBox(height: screenHeight * 0.002),
-
-              IconButton(
-                onPressed: () {
-                  ref.watch(themeProvider.notifier).toggleTheme();
-                },
-                icon: Icon(Icons.abc),
-              ),
-            ],
+            ),
           ),
         ),
       ),
