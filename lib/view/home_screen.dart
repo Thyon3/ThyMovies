@@ -10,6 +10,7 @@ import 'package:responsive_online_shopping_uil/resources/constants/text_style.da
 import 'package:responsive_online_shopping_uil/theme/controller/theme_controller.dart';
 import 'package:responsive_online_shopping_uil/widget/book_card.dart';
 import 'package:responsive_online_shopping_uil/widget/home_screen_custom_text_field.dart';
+import 'package:responsive_online_shopping_uil/widgets/modern_refresh_indicator.dart';
 
 class HomeScreen extends ConsumerStatefulWidget {
   const HomeScreen({super.key});
@@ -66,7 +67,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
     final booksState = ref.watch(bookProviderProvider);
 
     return Scaffold(
-      body: RefreshIndicator(
+      body: SmartRefreshIndicator(
         onRefresh: () async {
           _page = 1;
           await ref
