@@ -20,18 +20,36 @@ class ResetPassword extends ConsumerStatefulWidget {
   }
 }
 
-class _ResetPasswordState extends ConsumerState<ResetPassword> {
+class _ResetPasswordState extends ConsumerState<ResetPassword>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _newPasswordController = TextEditingController();
   final TextEditingController _confirmNewPasswrodController =
       TextEditingController();
-  void init() {
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
     super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeInOut,
+      ),
+    );
+    _animationController.forward();
   }
 
+  @override
   void dispose() {
-    super.dispose();
+    _animationController.dispose();
     _newPasswordController.dispose();
     _confirmNewPasswrodController.dispose();
+    super.dispose();
   }
 
   @override
@@ -39,94 +57,227 @@ class _ResetPasswordState extends ConsumerState<ResetPassword> {
     final isDark = Theme.of(context).colorScheme.brightness == Brightness.dark;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final isLoading = ref.watch(resetPasswordControllerProvider).isLoading;
+    
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.08,
-            vertical: screenHeight * 0.05,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Text(
-                'Reset your Password',
-                style: appTextStyle.copyWith(
-                  fontSize: screenWidth * 0.05,
-                  fontWeight: FontWeight.w600,
-                  color:
-                      isDark
-                          ? Colors.white54
-                          : const Color.fromARGB(167, 0, 0, 0),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: isDark
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    const Color(0xFF1a1a1a),
+                    const Color(0xFF0d0d0d),
+                    const Color(0xFF1a1a1a),
+                  ],
+                )
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white,
+                    const Color(0xFFf8f9fa),
+                    const Color(0xFFf0f2f5),
+                  ],
+                ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.08,
+                  vertical: screenHeight * 0.05,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: screenHeight * 0.05),
+                    // Back Button
+                    IconButton(
+                      onPressed: () {
+                        context.pop();
+                      },
+                      icon: Icon(
+                        Icons.arrow_back_ios,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    // Title and Description
+                    Center(
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(15),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [
+                                  Theme.of(context).colorScheme.primary,
+                                  Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withOpacity(0.7),
+                                ],
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withOpacity(0.3),
+                                  blurRadius: 20,
+                                  spreadRadius: 2,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
+                            ),
+                            child: const Icon(
+                              Icons.vpn_key_outlined,
+                              size: 40,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.02),
+                          Text(
+                            'New Password',
+                            style: appTextStyle.copyWith(
+                              fontSize: screenWidth * 0.08,
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? Colors.white : Colors.black87,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.01),
+                          Text(
+                            'Enter your new password',
+                            textAlign: TextAlign.center,
+                            style: appTextStyle.copyWith(
+                              fontSize: screenWidth * 0.04,
+                              fontWeight: FontWeight.w400,
+                              color: isDark ? Colors.white70 : Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.05),
+                    // New Password Input
+                    Text(
+                      'New Password',
+                      style: appTextStyle.copyWith(
+                        fontSize: screenWidth * 0.045,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    CustomTextfield(
+                      label: 'Enter new password',
+                      isPassowrd: true,
+                      controller: _newPasswordController,
+                      keyboardType: TextInputType.text,
+                      prefixIcon: Icons.lock_outline,
+                    ),
+                    SizedBox(height: screenHeight * 0.025),
+                    // Confirm Password Input
+                    Text(
+                      'Confirm Password',
+                      style: appTextStyle.copyWith(
+                        fontSize: screenWidth * 0.045,
+                        fontWeight: FontWeight.w600,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.01),
+                    CustomTextfield(
+                      label: 'Confirm new password',
+                      isPassowrd: true,
+                      controller: _confirmNewPasswrodController,
+                      keyboardType: TextInputType.text,
+                      prefixIcon: Icons.lock_outline,
+                    ),
+                    SizedBox(height: screenHeight * 0.05),
+                    // Reset Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: isLoading
+                            ? null
+                            : () {
+                                if (_newPasswordController.text ==
+                                    _confirmNewPasswrodController.text) {
+                                  ref
+                                      .watch(resetPasswordControllerProvider.notifier)
+                                      .resetPassword(
+                                        email: widget.email,
+                                        context: context,
+                                        newPassword: _newPasswordController.text,
+                                      );
+                                } else {
+                                  Fluttertoast.showToast(
+                                    msg: 'Passwords do not match',
+                                    toastLength: Toast.LENGTH_LONG,
+                                    gravity: ToastGravity.CENTER,
+                                    backgroundColor: Colors.red,
+                                    textColor: Colors.white,
+                                    fontSize: 16.0,
+                                  );
+                                }
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          padding: EdgeInsets.symmetric(
+                            vertical: screenHeight * 0.02,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          elevation: 5,
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor:
+                                      AlwaysStoppedAnimation<Color>(Colors.white),
+                                ),
+                              )
+                            : Text(
+                                'Reset Password',
+                                style: appTextStyle.copyWith(
+                                  color: Colors.white,
+                                  fontSize: screenWidth * 0.05,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    // Theme Toggle
+                    Center(
+                      child: IconButton(
+                        onPressed: () {
+                          ref.watch(themeProvider.notifier).toggleTheme();
+                        },
+                        icon: Icon(
+                          isDark ? Icons.light_mode : Icons.dark_mode,
+                          size: 28,
+                        ),
+                        color: isDark ? Colors.white60 : Colors.black54,
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              SizedBox(height: screenHeight * 0.02),
-              CustomTextfield(
-                label: 'new password',
-                isPassowrd: true,
-                controller: _newPasswordController,
-                keyboardType: TextInputType.text,
-                prefixIcon: Icons.lock_open,
-              ),
-              SizedBox(height: screenHeight * 0.03),
-              CustomTextfield(
-                label: 'confirm new password',
-                isPassowrd: true,
-                controller: _confirmNewPasswrodController,
-                keyboardType: TextInputType.text,
-                prefixIcon: Icons.lock_sharp,
-              ),
-              SizedBox(height: screenHeight * 0.001),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      if (_newPasswordController.text ==
-                          _confirmNewPasswrodController.text) {
-                        ref
-                            .watch(resetPasswordControllerProvider.notifier)
-                            .resetPassword(
-                              email: widget.email,
-                              context: context,
-                              newPassword: _newPasswordController.text,
-                            );
-                      } else {
-                        Fluttertoast.showToast(
-                          msg: 'passwords are not the same ',
-                          toastLength: Toast.LENGTH_LONG,
-                          gravity: ToastGravity.CENTER, // TOP, CENTER
-                          backgroundColor: Colors.red,
-                          textColor: Colors.white,
-                          fontSize: 16.0,
-                        );
-                      }
-                    },
-                    child:
-                        ref.watch(resetPasswordControllerProvider).isLoading
-                            ? SpinKitThreeBounce(size: 30, color: Colors.green)
-                            : Text(
-                              'Reset Password',
-                              style: appTextStyle.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontSize:
-                                    MediaQuery.sizeOf(context).width * 0.04,
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                  ),
-                ],
-              ),
-              SizedBox(height: screenHeight * 0.002),
-
-              IconButton(
-                onPressed: () {
-                  ref.watch(themeProvider.notifier).toggleTheme();
-                },
-                icon: Icon(Icons.abc),
-              ),
-            ],
+            ),
           ),
         ),
       ),
