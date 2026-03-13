@@ -10,18 +10,30 @@ part 'user_book.g.dart';
 class UserBook extends _$UserBook {
   @override
   FutureOr<List<Book>> build() async {
-    return []; //return empty list for no recomendations
+    // Fetch posts automatically on initialization
+    final result = await locator<BookRepository>().getUserRecomedations(
+      page: 1,
+      limit: 10,
+    );
+    totalPages = result['totalPages'] as int? ?? 0;
+    return (result['books'] as List<dynamic>?)?.cast<Book>() ?? [];
   }
 
   int totalPages = 0;
+  int _currentPage = 1;
   final bookRepo = locator<BookRepository>();
-  // get user book recomendations
+
+  // Getter to check if more data is available
+  bool get hasMore => _currentPage < totalPages;
+
+  // Get user book recommendations
   Future<void> getUserBookRecomedations({
     int page = 1,
     int limit = 10,
     bool isRefresh = false,
   }) async {
     if (isRefresh || page == 1) {
+      _currentPage = 1; // Reset page on refresh
       state = const AsyncLoading();
     }
     try {
@@ -29,16 +41,25 @@ class UserBook extends _$UserBook {
         page: page,
         limit: limit,
       );
-      List<Book> books = result['books'] as List<Book> ?? [];
-      totalPages = result['totalPages'] as int;
+      List<Book> books =
+          (result['books'] as List<dynamic>?)?.cast<Book>() ?? [];
+      totalPages = result['totalPages'] as int? ?? 0;
       if (isRefresh || page == 1) {
         state = AsyncData(books);
       } else {
-        // append the added list if it is not refreshing
+        // Append the added list if not refreshing
         state = AsyncData([...(state.valueOrNull ?? []), ...books]);
       }
     } catch (error, stack) {
       state = AsyncError(error, stack);
+    }
+  }
+
+  // Load more for pagination
+  Future<void> loadMore() async {
+    if (hasMore && !state.isLoading) {
+      _currentPage++;
+      await getUserBookRecomedations(page: _currentPage);
     }
   }
 }
