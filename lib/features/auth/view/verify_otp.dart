@@ -20,15 +20,33 @@ class VerifyOtp extends ConsumerStatefulWidget {
   }
 }
 
-class _VerifyOtpState extends ConsumerState<VerifyOtp> {
+class _VerifyOtpState extends ConsumerState<VerifyOtp>
+    with SingleTickerProviderStateMixin {
   final TextEditingController _verifyOtp = TextEditingController();
-  void init() {
+  late AnimationController _animationController;
+  late Animation<double> _fadeAnimation;
+
+  @override
+  void initState() {
     super.initState();
+    _animationController = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1200),
+    );
+    _fadeAnimation = Tween<double>(begin: 0.0, end: 1.0).animate(
+      CurvedAnimation(
+        parent: _animationController,
+        curve: Curves.easeInOut,
+      ),
+    );
+    _animationController.forward();
   }
 
+  @override
   void dispose() {
-    super.dispose();
+    _animationController.dispose();
     _verifyOtp.dispose();
+    super.dispose();
   }
 
   @override
@@ -36,95 +54,209 @@ class _VerifyOtpState extends ConsumerState<VerifyOtp> {
     final isDark = Theme.of(context).colorScheme.brightness == Brightness.dark;
     final screenHeight = MediaQuery.sizeOf(context).height;
     final screenWidth = MediaQuery.sizeOf(context).width;
+    final isLoading = ref.watch(verifyOtpControllerProvider).isLoading;
+    
     return Scaffold(
-      body: SafeArea(
-        child: Padding(
-          padding: EdgeInsets.symmetric(
-            horizontal: screenWidth * 0.08,
-            vertical: screenHeight * 0.05,
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            mainAxisAlignment: MainAxisAlignment.start,
-            children: [
-              Text(
-                'verify confiramtion code ',
-                style: appTextStyle.copyWith(
-                  fontSize: screenWidth * 0.05,
-                  fontWeight: FontWeight.w600,
-                  color:
-                      isDark
-                          ? Colors.white54
-                          : const Color.fromARGB(167, 0, 0, 0),
+      body: Container(
+        decoration: BoxDecoration(
+          gradient: isDark
+              ? LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    const Color(0xFF1a1a1a),
+                    const Color(0xFF0d0d0d),
+                    const Color(0xFF1a1a1a),
+                  ],
+                )
+              : LinearGradient(
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                  colors: [
+                    Colors.white,
+                    const Color(0xFFf8f9fa),
+                    const Color(0xFFf0f2f5),
+                  ],
                 ),
-              ),
-              SizedBox(height: 5),
-              Container(
-                margin: EdgeInsets.only(left: 20),
-                child: Text(
-                  'Please enter the 4 digit code that has been sent to your email',
-                  style: appTextStyle.copyWith(
-                    fontSize: screenWidth * 0.035,
-                    fontWeight: FontWeight.w400,
-                    color:
-                        isDark
-                            ? Colors.white54
-                            : const Color.fromARGB(167, 0, 0, 0),
-                  ),
+        ),
+        child: SafeArea(
+          child: SingleChildScrollView(
+            physics: const BouncingScrollPhysics(),
+            child: FadeTransition(
+              opacity: _fadeAnimation,
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  horizontal: screenWidth * 0.08,
+                  vertical: screenHeight * 0.05,
                 ),
-              ),
-              SizedBox(height: screenHeight * 0.03),
-              Center(
-                child: Container(
-                  width: screenWidth * 0.5,
-                  child: CustomTextfield(
-                    label: '****',
-                    isPassowrd: false,
-                    controller: _verifyOtp,
-                    keyboardType: TextInputType.number,
-                  ),
-                ),
-              ),
-
-              SizedBox(height: screenHeight * 0.001),
-              Row(
-                mainAxisAlignment: MainAxisAlignment.end,
-                children: [
-                  TextButton(
-                    onPressed: () {
-                      ref
-                          .watch(verifyOtpControllerProvider.notifier)
-                          .verifyOtp(
-                            email: widget.email,
-                            context: context,
-                            otp: _verifyOtp.text,
-                          );
-                      // showConfirmationDialog(context);
-                    },
-                    child:
-                        ref.watch(verifyOtpControllerProvider).isLoading
-                            ? SpinKitThreeBounce(size: 30, color: Colors.green)
-                            : Text(
-                              'verify otp',
-                              style: appTextStyle.copyWith(
-                                color: Theme.of(context).colorScheme.primary,
-                                fontSize:
-                                    MediaQuery.sizeOf(context).width * 0.04,
-                                fontWeight: FontWeight.w700,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    SizedBox(height: screenHeight * 0.05),
+                    // Back Button
+                    IconButton(
+                      onPressed: () {
+                        context.pop();
+                      },
+                      icon: Icon(
+                        Icons.arrow_back_ios,
+                        color: isDark ? Colors.white70 : Colors.black87,
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    // Title and Description
+                    Center(
+                      child: Column(
+                        children: [
+                          Container(
+                            padding: const EdgeInsets.all(15),
+                            decoration: BoxDecoration(
+                              shape: BoxShape.circle,
+                              gradient: LinearGradient(
+                                colors: [
+                                  Theme.of(context).colorScheme.primary,
+                                  Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withOpacity(0.7),
+                                ],
                               ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: Theme.of(context)
+                                      .colorScheme
+                                      .primary
+                                      .withOpacity(0.3),
+                                  blurRadius: 20,
+                                  spreadRadius: 2,
+                                  offset: const Offset(0, 10),
+                                ),
+                              ],
                             ),
-                  ),
-                ],
+                            child: const Icon(
+                              Icons.verified_user_outlined,
+                              size: 40,
+                              color: Colors.white,
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.02),
+                          Text(
+                            'Verify Code',
+                            style: appTextStyle.copyWith(
+                              fontSize: screenWidth * 0.08,
+                              fontWeight: FontWeight.w800,
+                              color: isDark ? Colors.white : Colors.black87,
+                              letterSpacing: 1.2,
+                            ),
+                          ),
+                          SizedBox(height: screenHeight * 0.01),
+                          Text(
+                            'Enter the 4-digit code sent to\nyour email address',
+                            textAlign: TextAlign.center,
+                            style: appTextStyle.copyWith(
+                              fontSize: screenWidth * 0.04,
+                              fontWeight: FontWeight.w400,
+                              color: isDark ? Colors.white70 : Colors.black54,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.05),
+                    // OTP Input
+                    Center(
+                      child: SizedBox(
+                        width: screenWidth * 0.6,
+                        child: CustomTextfield(
+                          label: 'Enter 4-digit code',
+                          isPassowrd: false,
+                          controller: _verifyOtp,
+                          keyboardType: TextInputType.number,
+                          prefixIcon: Icons.numbers_outlined,
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.05),
+                    // Verify Button
+                    SizedBox(
+                      width: double.infinity,
+                      child: ElevatedButton(
+                        onPressed: isLoading
+                            ? null
+                            : () {
+                                ref
+                                    .watch(verifyOtpControllerProvider.notifier)
+                                    .verifyOtp(
+                                      email: widget.email,
+                                      context: context,
+                                      otp: _verifyOtp.text,
+                                    );
+                              },
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor:
+                              Theme.of(context).colorScheme.primary,
+                          padding: EdgeInsets.symmetric(
+                            vertical: screenHeight * 0.02,
+                          ),
+                          shape: RoundedRectangleBorder(
+                            borderRadius: BorderRadius.circular(12),
+                          ),
+                          elevation: 5,
+                        ),
+                        child: isLoading
+                            ? const SizedBox(
+                                height: 20,
+                                width: 20,
+                                child: CircularProgressIndicator(
+                                  strokeWidth: 2,
+                                  valueColor:
+                                      AlwaysStoppedAnimation<Color>(Colors.white),
+                                ),
+                              )
+                            : Text(
+                                'Verify Code',
+                                style: appTextStyle.copyWith(
+                                  color: Colors.white,
+                                  fontSize: screenWidth * 0.05,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.03),
+                    Center(
+                      child: TextButton(
+                        onPressed: () {
+                          context.go('/forgotPassword');
+                        },
+                        child: Text(
+                          'Resend Code',
+                          style: appTextStyle.copyWith(
+                            fontSize: 16,
+                            fontWeight: FontWeight.w600,
+                            color: Theme.of(context).colorScheme.primary,
+                          ),
+                        ),
+                      ),
+                    ),
+                    SizedBox(height: screenHeight * 0.02),
+                    // Theme Toggle
+                    Center(
+                      child: IconButton(
+                        onPressed: () {
+                          ref.watch(themeProvider.notifier).toggleTheme();
+                        },
+                        icon: Icon(
+                          isDark ? Icons.light_mode : Icons.dark_mode,
+                          size: 28,
+                        ),
+                        color: isDark ? Colors.white60 : Colors.black54,
+                      ),
+                    ),
+                  ],
+                ),
               ),
-              SizedBox(height: screenHeight * 0.002),
-
-              IconButton(
-                onPressed: () {
-                  ref.watch(themeProvider.notifier).toggleTheme();
-                },
-                icon: Icon(Icons.abc),
-              ),
-            ],
+            ),
           ),
         ),
       ),
