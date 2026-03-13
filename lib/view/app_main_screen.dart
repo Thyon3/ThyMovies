@@ -3,7 +3,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:responsive_online_shopping_uil/view/add_book_screen.dart';
 import 'package:responsive_online_shopping_uil/view/chat_screen.dart';
 import 'package:responsive_online_shopping_uil/view/home_screen.dart';
-import 'package:responsive_online_shopping_uil/view/profile_screen.dart';
+import 'package:responsive_online_shopping_uil/features/profile/view/profile_screen.dart';
 
 class AppMainScreen extends ConsumerWidget {
   final List<Widget> screens = [
